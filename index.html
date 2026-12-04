@@ -360,9 +360,18 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
 .theme h3{font-size:22px;margin-bottom:10px;display:flex;gap:8px;align-items:baseline}
 .theme h3 small{font-family:var(--num);color:var(--muted);font-weight:500;font-size:17px}
 .sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+/* 普通排左邊、稀有和閃亮排右邊。兩塊各自是一個 grid，但欄寬跟外層的五欄對齊：
+   左塊佔 3 欄＝3c+2gap，裡面再切 3 欄、同樣的 gap，算出來剛好還是 c，所以兩邊圓圈一樣大。
+   .sname 有 min-height 撐住兩行，兩塊的列高因此永遠相同，不會左右錯開 */
+.sgrid .sgroup{display:grid;gap:10px;align-content:start}
+.sgrid .sgroup.norm{grid-column:1/4;grid-template-columns:repeat(3,1fr)}
+.sgrid .sgroup.spec{grid-column:4/6;grid-template-columns:repeat(2,1fr)}
 /* 台灣之最只有三張，置中擺成一排獎盃，不要孤零零黏在左邊 */
 .sgrid.trophy{grid-template-columns:repeat(3,1fr);max-width:min(100%,340px);margin:0 auto}
 .trophynote{text-align:center;color:var(--muted);font-size:15px;margin-top:8px}
+/* 「最近更新」裡的日期：比內文小一點、用數字字型，看起來像個標籤不像標題 */
+.about .updday{font-family:var(--num);font-weight:700;color:var(--muted);margin:14px 0 2px}
+.about .updday:first-of-type{margin-top:0}
 .scell{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .sticker{position:relative;width:100%;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--hair);background:var(--sbg);box-shadow:0 0 0 4px #fff inset,0 3px 9px var(--shadow);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden}
 .sticker .emo{font-size:clamp(36px,11vw,56px);line-height:1;position:relative;z-index:1}
@@ -812,7 +821,10 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
   .tt{font-size:16px}
   .tiles span{width:70px;height:70px;font-size:48px}
   .tiles span:nth-child(2){width:52px;font-size:36px}
+  /* 窄螢幕掉到四欄，左右各兩欄 —— 寧可右下角空一塊，也不要讓特殊款跑到左邊去 */
   .sgrid{grid-template-columns:repeat(4,1fr)}
+  .sgrid .sgroup.norm{grid-column:1/3;grid-template-columns:repeat(2,1fr)}
+  .sgrid .sgroup.spec{grid-column:3/5;grid-template-columns:repeat(2,1fr)}
   .gacha{flex-direction:column;align-items:center;text-align:center}
   .gachainfo{align-items:center}
   .picks{gap:9px}
@@ -1112,6 +1124,20 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
 
 <script>
 /* ---------- data ---------- */
+/* 「最近更新」：寫給大人看的，出現在「給大人的說明」最下面，頁尾的日期旁邊有連結跳過去。
+   規矩只有三條，改之前先看一眼：
+   一、**只留最近 CHANGELOG_MAX 筆**，加新的就把最舊的刪掉，不要變成落落長的流水帳；
+   二、**用家長看得懂的話寫** —— 寫「新增三種台灣的鳥」，不要寫「重構貼紙資料結構」；
+   三、**這是手寫的**，每次改東西要記得加。忘了加，它就會比頁尾那個自動日期還舊，反而更糟。
+   日期自己填，不要去讀 document.lastModified —— 那是「檔案什麼時候改的」，
+   不是「這一筆是哪天的事」，補寫舊紀錄的時候會對不上。 */
+const CHANGELOG_MAX = 5;
+const CHANGELOG = [
+  {d:'2026.12.04', li:[
+    '新增三種台灣的鳥：麻雀、黑冠麻鷺、帝雉（貼紙變成 66 張）',
+    '每張貼紙都加了一句自我介紹，點開貼紙就看得到',
+    '補氣站改成「把今天的題目練完就有 1 枚金幣」，不用全部答對']}
+];
 const THEMES = {
   a:{name:'動物朋友',   bg:'#E8D2D6'},
   d:{name:'甜點派對',   bg:'#EADCC2'},
@@ -1680,7 +1706,7 @@ const PRAISE = ['答對了！','就是這樣！','完全正確！','你算出來
 /* 字型自己會畫注音，這裡只放「預設讀音不對」的字：字後面那個看不見的
    異體字選擇子（U+E01E0~5）會挑出正確的讀音，E01E0 代表不標注音 */
 const ZY_CHAR_SRC = "什\uDB40\uDDE0,喔\uDB40\uDDE1,囉\uDB40\uDDE2,鑽\uDB40\uDDE1";
-const ZY_WORD_SRC = "一下=一\uDB40\uDDE1下,一來=一\uDB40\uDDE2來,一個=一\uDB40\uDDE1個,一口=一\uDB40\uDDE2口,一台=一\uDB40\uDDE2台,一回=一\uDB40\uDDE2回,一大=一\uDB40\uDDE1大,一定=一\uDB40\uDDE1定,一對=一\uDB40\uDDE1對,一張=一\uDB40\uDDE2張,一排=一\uDB40\uDDE2排,一放=一\uDB40\uDDE1放,一朵=一\uDB40\uDDE2朵,一枚=一\uDB40\uDDE2枚,一根=一\uDB40\uDDE2根,一格=一\uDB40\uDDE2格,一條=一\uDB40\uDDE2條,一樣=一\uDB40\uDDE1樣,一次=一\uDB40\uDDE1次,一步=一\uDB40\uDDE1步,一段=一\uDB40\uDDE1段,一起=一\uDB40\uDDE2起,一遍=一\uDB40\uDDE1遍,一邊=一\uDB40\uDDE2邊,一間=一\uDB40\uDDE2間,一關=一\uDB40\uDDE2關,一頁=一\uDB40\uDDE1頁,一頂=一\uDB40\uDDE2頂,一顆=一\uDB40\uDDE2顆,一題=一\uDB40\uDDE2題,一點=一\uDB40\uDDE2點,不一樣=不一\uDB40\uDDE1樣,不像=不\uDB40\uDDE1像,不再=不\uDB40\uDDE1再,不到=不\uDB40\uDDE1到,不受=不\uDB40\uDDE1受,不太=不\uDB40\uDDE1太,不是=不\uDB40\uDDE1是,不會=不\uDB40\uDDE1會,不用=不\uDB40\uDDE1用,不算=不\uDB40\uDDE1算,不要=不\uDB40\uDDE1要,不見=不\uDB40\uDDE1見,不計=不\uDB40\uDDE1計,不過=不\uDB40\uDDE1過,再長=再長\uDB40\uDDE1,吸得到=吸得\uDB40\uDDE1到,地學=地\uDB40\uDDE1學,家長=家長\uDB40\uDDE1,應用=應\uDB40\uDDE1用,找得到=找得\uDB40\uDDE1到,數得出=數\uDB40\uDDE1得\uDB40\uDDE1出,數數看=數\uDB40\uDDE1數\uDB40\uDDE1看,更新=更\uDB40\uDDE1新,看得到=看得\uDB40\uDDE1到,看得見=看得\uDB40\uDDE1見,石頭縫=石頭縫\uDB40\uDDE1,背在=背\uDB40\uDDE1在,變得=變得\uDB40\uDDE1,跑得好=跑得\uDB40\uDDE1好,轉圈=轉\uDB40\uDDE1圈,重新=重\uDB40\uDDE1新,重玩=重\uDB40\uDDE1玩,長大=長\uDB40\uDDE1大,長好多=長\uDB40\uDDE1好多,黑冠=黑冠\uDB40\uDDE1";
+const ZY_WORD_SRC = "一下=一\uDB40\uDDE1下,一來=一\uDB40\uDDE2來,一個=一\uDB40\uDDE1個,一口=一\uDB40\uDDE2口,一句=一\uDB40\uDDE1句,一台=一\uDB40\uDDE2台,一回=一\uDB40\uDDE2回,一大=一\uDB40\uDDE1大,一定=一\uDB40\uDDE1定,一對=一\uDB40\uDDE1對,一張=一\uDB40\uDDE2張,一排=一\uDB40\uDDE2排,一放=一\uDB40\uDDE1放,一朵=一\uDB40\uDDE2朵,一枚=一\uDB40\uDDE2枚,一根=一\uDB40\uDDE2根,一格=一\uDB40\uDDE2格,一條=一\uDB40\uDDE2條,一樣=一\uDB40\uDDE1樣,一次=一\uDB40\uDDE1次,一步=一\uDB40\uDDE1步,一段=一\uDB40\uDDE1段,一起=一\uDB40\uDDE2起,一遍=一\uDB40\uDDE1遍,一邊=一\uDB40\uDDE2邊,一間=一\uDB40\uDDE2間,一關=一\uDB40\uDDE2關,一頁=一\uDB40\uDDE1頁,一頂=一\uDB40\uDDE2頂,一顆=一\uDB40\uDDE2顆,一題=一\uDB40\uDDE2題,一點=一\uDB40\uDDE2點,不一樣=不一\uDB40\uDDE1樣,不像=不\uDB40\uDDE1像,不再=不\uDB40\uDDE1再,不到=不\uDB40\uDDE1到,不受=不\uDB40\uDDE1受,不太=不\uDB40\uDDE1太,不是=不\uDB40\uDDE1是,不會=不\uDB40\uDDE1會,不用=不\uDB40\uDDE1用,不算=不\uDB40\uDDE1算,不要=不\uDB40\uDDE1要,不見=不\uDB40\uDDE1見,不計=不\uDB40\uDDE1計,不過=不\uDB40\uDDE1過,再長=再長\uDB40\uDDE1,吸得到=吸得\uDB40\uDDE1到,地學=地\uDB40\uDDE1學,家長=家長\uDB40\uDDE1,應用=應\uDB40\uDDE1用,找得到=找得\uDB40\uDDE1到,數得出=數\uDB40\uDDE1得\uDB40\uDDE1出,數數看=數\uDB40\uDDE1數\uDB40\uDDE1看,更新=更\uDB40\uDDE1新,看得到=看得\uDB40\uDDE1到,看得見=看得\uDB40\uDDE1見,石頭縫=石頭縫\uDB40\uDDE1,背在=背\uDB40\uDDE1在,變得=變得\uDB40\uDDE1,跑得好=跑得\uDB40\uDDE1好,轉圈=轉\uDB40\uDDE1圈,重新=重\uDB40\uDDE1新,重玩=重\uDB40\uDDE1玩,長大=長\uDB40\uDDE1大,長好多=長\uDB40\uDDE1好多,黑冠=黑冠\uDB40\uDDE1";
 /* ZY-TABLE-END */
 const ZY_C = {}, ZY_W = {};
 let ZY_WMAX = 0;
@@ -3319,18 +3345,17 @@ function readName(){ const i=$('#nameInput'); return i ? i.value.trim().slice(0,
 /* 稀有和閃亮不用分類色，改用自己的底色，一眼就看得出是特殊款 */
 const RAR_BG = { r:'#D3E6F4', s:'#F8E4BA' };
 function sbg(s){ return RAR_BG[s.rar] || THEMES[s.theme].bg; }
-/* 圖鑑是五欄：每一列先排三張普通，再排兩張特殊，所以左邊三欄是普通、右邊兩欄是稀有和閃亮。
-   原本寫死 6／3／1，動物朋友加了三隻鳥變成 8／3／2 就排不出來了，改成不管幾張都照同一個規則鋪。
-   張數不是 5 的倍數時最後一列會少幾格，左普通右特殊的關係仍然成立 */
-function bookOrder(list){
-  const n=list.filter(x=>x.rar==='n');
-  const sp=list.filter(x=>x.rar==='r').concat(list.filter(x=>x.rar==='s'));
-  const out=[]; let i=0, j=0;
-  while(i<n.length || j<sp.length){
-    for(let k=0;k<3 && i<n.length;k++) out.push(n[i++]);
-    for(let k=0;k<2 && j<sp.length;k++) out.push(sp[j++]);
-  }
-  return out;
+/* 圖鑑分成左右兩塊：左邊排普通，右邊排稀有和閃亮（稀有先、閃亮後）。
+   原本是把兩種混在同一個格子裡、照「三張普通＋兩張特殊」的順序鋪，
+   結果欄數一變（窄螢幕掉到四欄）左右就錯開了，而且張數不是 5 的倍數時最後一列也會跑掉。
+   現在改成真的切兩塊各自排版（.sgroup.norm / .sgroup.spec），
+   欄數由 CSS 決定（寬螢幕 3＋2、窄螢幕 2＋2），不管什麼裝置特殊款都在右邊。
+   bookGroups 只負責分組和排序，版面交給 CSS */
+function bookGroups(list){
+  return {
+    norm: list.filter(x=>x.rar==='n'),
+    spec: list.filter(x=>x.rar==='r').concat(list.filter(x=>x.rar==='s'))
+  };
 }
 function stickerHTML(s, extra=''){
   return `<button class="sticker r-${s.rar}" style="--sbg:${sbg(s)}" data-act="peek" data-arg="${s.id}" aria-label="${s.name}" ${extra}><span class="emo">${art(s.emo)}</span></button>`;
@@ -3340,6 +3365,7 @@ function stickerHTML(s, extra=''){
 let currentView='home', game=null, lastSetup=null, uiTier=null;
 let pickFor='review', reviewTable=2, revPairs=null, revOpen={}, revShine={}, autoT=null, autoI=0;
 let galEdit=false;   /* 畫廊的整理模式 */
+let jumpTo=null;     /* 換頁之後要捲到哪個 id（頁尾的「看更新內容」用）*/
 function heroW(){ return Math.min(window.innerWidth-28, (currentView==='home'||currentView==='welcome')?1080:620); }
 function go(name){
   stopAuto();
@@ -3502,7 +3528,14 @@ const VIEWS = {
         <p>如果還是有問題，或有任何意見回饋，歡迎私訊我的 IG ${ig}。</p>
         <p class="tip">（修改最終決定權：我女兒 ${ic('smile')}）</p>
       </section>
+      ${CHANGELOG.length?`<section class="card about" id="whatsnew">
+        <h3>最近更新</h3>
+        ${CHANGELOG.slice(0,CHANGELOG_MAX).map(c=>
+          `<p class="updday">${c.d}</p><ul>${c.li.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}
+      </section>`:''}
       <p class="havefun">Have fun! ${ic('cloud')}</p>`;
+    /* 從頁尾那個「看更新內容」進來的，直接捲到最下面那一塊 */
+    if(jumpTo){ const el=$('#'+jumpTo); jumpTo=null; if(el) setTimeout(()=>el.scrollIntoView({block:'start'}),0); }
   },
 
   addPlayer(){
@@ -3848,9 +3881,15 @@ const VIEWS = {
           <p class="lockmsg">${ic('lock')}<span>再收集到 <b>${need}</b> 張貼紙，這一類就會打開。</span></p></section>`;
       }
       const have=list.filter(s=>owned[s.id]).length;
-      const cells=bookOrder(list).map(s=> owned[s.id]
+      const cell = s => owned[s.id]
         ? `<div class="scell${me().buddy===s.id?' buddyon':''}">${stickerHTML(s)}<span class="sname">${s.name}</span></div>`
-        : `<div class="scell"><div class="sticker locked r-${s.rar}" style="--sbg:${sbg(s)}"><span>?</span></div><span class="sname dim ${s.rar}">${RARW[s.rar]}</span></div>`).join('');
+        : `<div class="scell"><div class="sticker locked r-${s.rar}" style="--sbg:${sbg(s)}"><span>?</span></div><span class="sname dim ${s.rar}">${RARW[s.rar]}</span></div>`;
+      const g=bookGroups(list);
+      /* 台灣景點只有三張獎盃，不分左右，照原本的置中一排 */
+      const cells = list.length<5
+        ? g.norm.concat(g.spec).map(cell).join('')
+        : `<div class="sgroup norm">${g.norm.map(cell).join('')}</div>`+
+          `<div class="sgroup spec">${g.spec.map(cell).join('')}</div>`;
       return `<section class="theme"><h3>${THEMES[th].name} <small>${have}/${list.length}</small></h3>`+
         `<div class="sgrid${list.length<5?' trophy':''}">${cells}</div>`+
         (list.length<5?`<p class="trophynote">收集滿 ${THEME_LOCK[th]} 張才打得開的三張。</p>`:'')+`</section>`;
@@ -5338,6 +5377,7 @@ document.addEventListener('click', e=>{
     case 'tier': sfx.tap(); openTier(arg); break;
     case 'players': closeModal(); if(inGame()){ askQuit(); break; } endGame(); go('players'); break;
     case 'about': closeModal(); if(inGame()){ askQuit(); break; } endGame(); go('about'); break;
+    case 'whatsnew': closeModal(); if(inGame()){ askQuit(); break; } endGame(); jumpTo='whatsnew'; go('about'); break;
     case 'addForm': go('addPlayer'); break;
     case 'setava': {
       const m=me(), st=STICKER_BY[arg];
@@ -5452,7 +5492,14 @@ document.addEventListener('visibilitychange', ()=>{
 (function(){
   const el=document.getElementById('upd'), d=new Date(document.lastModified);
   const z=n=>String(n).padStart(2,'0');
-  if(el && !isNaN(d)) el.textContent=`最後更新：${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())}`;
+  if(el && !isNaN(d)){
+    /* 日期是自動的（讀檔案的 Last-Modified），旁邊那顆才是手寫的「改了什麼」。
+       第一次來的人不用管它，回訪的人看到日期變了就會點 */
+    /* 分隔線一定要掛在前一段的尾巴（跟頁尾其他段一樣），
+       不然窄螢幕換行時「｜」會跑到下一行的開頭 */
+    el.innerHTML=`<span>最後更新：${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())}`+
+      (CHANGELOG.length?`<span class="sep">｜</span></span><button type="button" class="lk" data-act="whatsnew">看更新內容</button>`:'</span>');
+  }
 })();
 /* ---------- 有新版本就讓他知道 ---------- */
 /* iPhone 用「加入主畫面」之後，Safari 會把這一頁留在快取裡很久，
