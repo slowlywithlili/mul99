@@ -1818,7 +1818,7 @@ function uid(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).sl
 function blankPlayer(name,avatar){
   return { id:uid(), name:name||'挑戰者', avatar:avatar||AVATARS[0], createdAt:Date.now(),
     coins:0, owned:{}, facts:{}, fsplit:1, stages:{}, art:[], pump:[], daily:null, streak:{last:'',count:0},
-    timedBest:0, snakeBest:0, buddy:'' };
+    timedBest:0, snakeBest:0, buddy:'', seenTalk:0 };
 }
 function defaultState(){
   return { v:2, players:[], activeId:'', settings:{muted:false,input:'type',helped:false,pad:true}, savedAt:0 };
@@ -1926,6 +1926,7 @@ function fixPlayer(src){
   out.coins = num(p.coins, 999999);
   out.timedBest = num(p.timedBest, 999);
   out.snakeBest = num(p.snakeBest, 9999);
+  out.seenTalk = p.seenTalk===1 ? 1 : 0;   /* 「貼紙有話跟你說」那個彈窗跳過沒有 */
   out.owned = fixOwned(p.owned);
   const bud = STICKER_OLD[p.buddy] || p.buddy;      /* 舊編號的夥伴也跟著搬家 */
   out.buddy = (STICKER_IDS.has(bud) && out.owned[bud]) ? bud : '';
@@ -3896,7 +3897,11 @@ const VIEWS = {
     const nl=nextLock();
     view.innerHTML=`
       <div class="backrow"><button class="iconbtn" data-act="home" aria-label="返回">${ic('back')}</button><h2>我的轉蛋機 ${total}/${STICKERS.length}</h2></div>
-      ${helper(me().coins>=DRAW_COST?`${DRAW_COST} 枚金幣轉一次，點貼紙可以叫它出來陪你玩，或換成你的頭像。`:`轉一次要 ${DRAW_COST} 枚金幣，去首頁攤子做任務。`)}
+      ${/* 兩種狀況都用同一句開頭：點貼紙才是這一頁最重要的動作。
+            金幣要幾枚在下面的「一次要 3 枚」和轉蛋按鈕上各寫過一次了，這裡不重複，
+            只有金幣不夠的時候才多講一句「去哪裡拿」—— 那件事畫面上沒有別的地方寫 */''}
+      ${helper(`點一下貼紙，它有話想跟你說，也可以叫它出來陪你玩。`+
+        (me().coins>=DRAW_COST?'':'想再轉一次，去首頁攤子做任務拿金幣。'))}
       ${nl?`<p class="nextlock">${ic('lock')}<span>再收集到 <b>${nl.left}</b> 張，就會打開「${THEMES[nl.th].name}」。</span></p>`:''}
       <section class="card gacha">
         <div class="machine" id="machine" aria-hidden="true">${gachaSVG()}</div>
@@ -3907,6 +3912,7 @@ const VIEWS = {
         </div>
       </section>
       ${groups}`;
+    setTimeout(sayHiSticker, reduceMotion?60:420);
   },
 
 };
@@ -4405,6 +4411,29 @@ function draw(){
     if(currentView!=='book' || state.activeId!==who){ justOpened=''; return; }
     showReveal(s,true);
   }, reduceMotion?100:1000);
+}
+/* 貼紙會說話是 2026-12-05 才有的，舊玩家不會知道要去點。一個挑戰者只講一次。
+   放在「打開我的轉蛋機」而不是登入時，理由有三個：
+   一、剛建立的挑戰者一張貼紙都沒有，叫他去看貼紙朋友只會看到一排鎖住的問號；
+   二、登入那一刻他是要去玩的，首頁已經夠熱鬧了，再插一個彈窗等於開門先被攔住；
+   三、在這裡講，他已經站在貼紙前面，按完「好！」馬上就能點一張來看，
+       通知和動作之間沒有距離。
+   順序上要讓開：剛轉到新分類的報喜（showUnlocked）比這個重要，有它就這次不講 */
+function sayHiSticker(){
+  if(GUEST || currentView!=='book') return;
+  const m=me();
+  if(!m || m.seenTalk) return;
+  if(justOpened || document.getElementById('modal')) return;
+  const ids=Object.keys(m.owned).filter(id=>STICKER_IDS.has(id));
+  if(!ids.length) return;                    /* 還沒有貼紙就先不講，等他轉到第一張 */
+  const s=STICKER_BY[(m.buddy && m.owned[m.buddy]) ? m.buddy : ids[rnd(ids.length)]];
+  if(!s) return;
+  m.seenTalk=1; save();                      /* 先記起來再跳，中途離開也不會再跳一次 */
+  showModal(`<div class="reveal"><div class="sticker r-${s.rar}" style="--sbg:${sbg(s)}"><span class="emo">${art(s.emo)}</span></div></div>
+    <h3>看看貼紙朋友，他們有話想跟你說！</h3>
+    <p>點一下任何一張貼紙，就會聽到它說話。</p>
+    <div class="row"><button class="btn sun big" data-focus data-act="closeModal">好！</button></div>`);
+  sfx.tap();
 }
 /* 這一抽剛好打開新分類的話，收下貼紙之後跳出來報喜 */
 let justOpened = '';
