@@ -1124,19 +1124,21 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
 
 <script>
 /* ---------- data ---------- */
-/* 「最近更新」：寫給大人看的，出現在「給大人的說明」最下面，頁尾的日期旁邊有連結跳過去。
-   規矩只有三條，改之前先看一眼：
-   一、**只留最近 CHANGELOG_MAX 筆**，加新的就把最舊的刪掉，不要變成落落長的流水帳；
-   二、**用家長看得懂的話寫** —— 寫「新增三種台灣的鳥」，不要寫「重構貼紙資料結構」；
-   三、**這是手寫的**，每次改東西要記得加。忘了加，它就會比頁尾那個自動日期還舊，反而更糟。
+/* 「最近更新」：出現在「給大人的說明」最下面。那一頁是寫給大人看的，這一塊也是。
+   規矩四條，改之前先看一眼：
+   一、**不要提早曝光轉蛋的內容**。寫「多了三張新貼紙」就好，不要寫是哪三張、
+       更不要寫名字 —— 轉蛋的樂趣就是不知道會轉到什麼，先講完就沒了。
+   二、**只留最近 CHANGELOG_MAX 筆**，加新的就把最舊的刪掉，不要變成落落長的流水帳。
+   三、**用家長看得懂的話寫** —— 寫「多了三張新貼紙」，不要寫「重構貼紙資料結構」。
+       規則細節（金幣怎麼算之類的）不用寫在這裡，遊戲裡的說明本來就有。
+   四、**這是手寫的**，每次改東西要記得加。忘了加，它就會比頁尾那個自動日期還舊，反而更糟。
    日期自己填，不要去讀 document.lastModified —— 那是「檔案什麼時候改的」，
    不是「這一筆是哪天的事」，補寫舊紀錄的時候會對不上。 */
 const CHANGELOG_MAX = 5;
 const CHANGELOG = [
   {d:'2026.12.04', li:[
-    '新增三種台灣的鳥：麻雀、黑冠麻鷺、帝雉（貼紙變成 66 張）',
-    '每張貼紙都加了一句自我介紹，點開貼紙就看得到',
-    '補氣站改成「把今天的題目練完就有 1 枚金幣」，不用全部答對']}
+    '轉蛋機裡多了三張新貼紙',
+    '每張貼紙都加了一句自我介紹，點開貼紙就看得到']}
 ];
 const THEMES = {
   a:{name:'動物朋友',   bg:'#E8D2D6'},
@@ -3365,7 +3367,6 @@ function stickerHTML(s, extra=''){
 let currentView='home', game=null, lastSetup=null, uiTier=null;
 let pickFor='review', reviewTable=2, revPairs=null, revOpen={}, revShine={}, autoT=null, autoI=0;
 let galEdit=false;   /* 畫廊的整理模式 */
-let jumpTo=null;     /* 換頁之後要捲到哪個 id（頁尾的「看更新內容」用）*/
 function heroW(){ return Math.min(window.innerWidth-28, (currentView==='home'||currentView==='welcome')?1080:620); }
 function go(name){
   stopAuto();
@@ -3534,8 +3535,6 @@ const VIEWS = {
           `<p class="updday">${c.d}</p><ul>${c.li.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}
       </section>`:''}
       <p class="havefun">Have fun! ${ic('cloud')}</p>`;
-    /* 從頁尾那個「看更新內容」進來的，直接捲到最下面那一塊 */
-    if(jumpTo){ const el=$('#'+jumpTo); jumpTo=null; if(el) setTimeout(()=>el.scrollIntoView({block:'start'}),0); }
   },
 
   addPlayer(){
@@ -5377,7 +5376,6 @@ document.addEventListener('click', e=>{
     case 'tier': sfx.tap(); openTier(arg); break;
     case 'players': closeModal(); if(inGame()){ askQuit(); break; } endGame(); go('players'); break;
     case 'about': closeModal(); if(inGame()){ askQuit(); break; } endGame(); go('about'); break;
-    case 'whatsnew': closeModal(); if(inGame()){ askQuit(); break; } endGame(); jumpTo='whatsnew'; go('about'); break;
     case 'addForm': go('addPlayer'); break;
     case 'setava': {
       const m=me(), st=STICKER_BY[arg];
@@ -5492,14 +5490,9 @@ document.addEventListener('visibilitychange', ()=>{
 (function(){
   const el=document.getElementById('upd'), d=new Date(document.lastModified);
   const z=n=>String(n).padStart(2,'0');
-  if(el && !isNaN(d)){
-    /* 日期是自動的（讀檔案的 Last-Modified），旁邊那顆才是手寫的「改了什麼」。
-       第一次來的人不用管它，回訪的人看到日期變了就會點 */
-    /* 分隔線一定要掛在前一段的尾巴（跟頁尾其他段一樣），
-       不然窄螢幕換行時「｜」會跑到下一行的開頭 */
-    el.innerHTML=`<span>最後更新：${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())}`+
-      (CHANGELOG.length?`<span class="sep">｜</span></span><button type="button" class="lk" data-act="whatsnew">看更新內容</button>`:'</span>');
-  }
+  /* 頁尾只放日期，不放「看更新內容」那種按鈕 —— 多一顆就多一個小孩會誤觸的東西，
+     而且頁尾擠成兩行很醜。更新紀錄在「給大人的說明」最下面，大人捲到底就看得到 */
+  if(el && !isNaN(d)) el.textContent=`最後更新：${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())}`;
 })();
 /* ---------- 有新版本就讓他知道 ---------- */
 /* iPhone 用「加入主畫面」之後，Safari 會把這一頁留在快取裡很久，
