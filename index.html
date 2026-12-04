@@ -727,6 +727,8 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
 .reveal .sticker .emo{font-size:104px}
 .rar{display:inline-block;border:1.5px solid var(--hair);border-radius:99px;padding:1px 12px;font-weight:700;font-size:16px}
 .rar.n{background:var(--surface2)} .rar.r{background:#BDE3FF;color:var(--on-color)} .rar.s{background:var(--sun);color:var(--on-color)}
+/* 貼紙自己說的那一句：比周圍的字大一點點，一行一件事，寬度收窄才不會變成一長條 */
+.sdesc{max-width:17.5em;margin:12px auto 2px;padding:9px 14px;border-radius:14px;background:var(--surface2);font-size:19px;line-height:1.8;color:var(--ink)}
 .sheet .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 
 /* toast + fx */
@@ -1126,40 +1128,81 @@ const THEME_LOCK  = { a:0, d:0, o:12, v:12, n:28, f:28, t:48 };
    不然等了 48 張才解鎖還要再等十抽才看得到，太折磨人 */
 const THEME_EVEN  = { t:true };
 const STICKERS = [
-  /* 動物朋友：台灣原生種 */
-  ['a1','sika','梅花鹿','n','a'],['a2','bluemagpie','台灣藍鵲','n','a'],['a3','muntjac','山羌','n','a'],
-  ['a4','treefrog','諸羅樹蛙','n','a'],['a5','pangolin','穿山甲','n','a'],['a6','spoonbill','黑面琵鷺','n','a'],
-  ['a7','leopardcat','石虎','r','a'],['a8','blackbear','台灣黑熊','r','a'],['a9','salmon','櫻花鉤吻鮭','r','a'],
-  ['a10','bfly','拉拉山鑽灰蝶','s','a'],
+  /* 動物朋友：台灣原生種。每一張下面那句是「貼紙自己在說話」，六歲聽得懂、有一個可以回答的問題 */
+  ['a1','sika','梅花鹿','n','a','我身上的白點點，像不像一朵一朵的小花？'],
+  ['a2','bluemagpie','台灣藍鵲','n','a','我的尾巴長長的，會跟家人排成一排一起飛喔！'],
+  ['a3','muntjac','山羌','n','a','我叫起來像狗狗，汪！你聽過嗎？'],
+  ['a4','treefrog','諸羅樹蛙','n','a','我全身綠綠的，躲在竹林裡，你找得到我嗎？'],
+  ['a5','pangolin','穿山甲','n','a','我害怕的時候會捲成一顆球喔！'],
+  ['a6','spoonbill','黑面琵鷺','n','a','我的嘴巴扁扁的，像一根大湯匙！'],
+  ['a11','sparrow','麻雀','n','a','你是不是常常看到我？我最愛吱吱喳喳聊天。'],
+  ['a12','nightheron','黑冠麻鷺','n','a','你有看過我慢慢扭脖子嗎？'],
+  ['a7','leopardcat','石虎','r','a','我是住在山裡的小野貓，耳朵後面有白點點。'],
+  ['a8','blackbear','台灣黑熊','r','a','我胸前有一個白色的 V，是不是很帥？'],
+  ['a9','salmon','櫻花鉤吻鮭','r','a','秋天我會游到上游，在石頭縫裡幫寶寶做一個小窩。'],
+  ['a10','bfly','拉拉山鑽灰蝶','s','a','我的翅膀會閃閃發亮，只住在拉拉山上。'],
+  ['a13','mikado','帝雉','s','a','我住在起霧的高山，是迷霧中的王者，1000 元上有我！'],
   /* 甜點派對：台灣的點心 */
-  ['d1','eggcake','雞蛋糕','n','d'],['d2','shavedice','芒果剉冰','n','d'],['d3','icepop','枝仔冰','n','d'],
-  ['d7','wheelcake','車輪餅','n','d'],['d5','cake','草莓蛋糕','n','d'],['d6','cottoncandy','棉花糖','n','d'],
-  ['d4','persimmon','柿餅','r','d'],['d8','douhua','豆花','r','d'],['d9','pineapplecake','鳳梨酥','r','d'],
-  ['d10','bubbletea','珍珠奶茶','s','d'],
+  ['d1','eggcake','雞蛋糕','n','d','剛烤好的我熱呼呼的，你都一次買幾顆？'],
+  ['d2','shavedice','芒果剉冰','n','d','芒果甜甜的，夏天吃我最涼快！'],
+  ['d3','icepop','枝仔冰','n','d','阿公阿嬤小時候就在吃我了喔！'],
+  ['d7','wheelcake','車輪餅','n','d','你喜歡吃紅豆還是奶油口味？'],
+  ['d5','cake','草莓蛋糕','n','d','最上面的那顆草莓，你要留到最後吃嗎？'],
+  ['d6','cottoncandy','棉花糖','n','d','我就像雲朵，一放進嘴裡就不見了！'],
+  ['d4','persimmon','柿餅','r','d','我要在太陽底下曬好多天，才會變得甜甜的。'],
+  ['d8','douhua','豆花','r','d','我滑滑嫩嫩的，你要加花生還是粉圓？'],
+  ['d9','pineapplecake','鳳梨酥','r','d','外國人最喜歡帶我回家，當成送人的禮物。'],
+  ['d10','bubbletea','珍珠奶茶','s','d','我是台灣發明的！你一口吸得到幾顆珍珠？'],
   /* 海洋世界：台灣的海 */
-  ['o1','hermitcrab','寄居蟹','n','o'],['o2','starfish','海星','n','o'],['o3','flyingfish','飛魚','n','o'],
-  ['o4','jellyfish','水母','n','o'],['o5','clownfish','小丑魚','n','o'],['o6','shark','鯊魚','n','o'],
-  ['o7','greenturtle','綠蠵龜','r','o'],['o8','whaleshark','鯨鯊','r','o'],['o10','sunfish','翻車魚','r','o'],
-  ['o9','mazufish','媽祖魚','s','o'],
+  ['o1','hermitcrab','寄居蟹','n','o','我長大就要換一間新房子，背在身上走。'],
+  ['o2','starfish','海星','n','o','我有五隻手，斷掉了還會再長出來！'],
+  ['o3','flyingfish','飛魚','n','o','我會跳出海面滑行好遠，像在天上飛！'],
+  ['o4','jellyfish','水母','n','o','我飄來飄去的時候，就順便在吃飯了喔！'],
+  ['o5','clownfish','小丑魚','n','o','海葵是我的好朋友，也是我最安全的家。'],
+  ['o6','shark','鯊魚','n','o','我的牙齒掉了會再長新的，長好多好多次！'],
+  ['o7','greenturtle','綠蠵龜','r','o','我會游好遠好遠，回到我出生的那片沙灘。'],
+  ['o8','whaleshark','鯨鯊','r','o','我是海裡最大的魚，可是我只吃小小的東西。'],
+  ['o10','sunfish','翻車魚','r','o','我喜歡躺在海面上曬太陽，你也喜歡嗎？'],
+  ['o9','mazufish','媽祖魚','s','o','媽祖生日前後最容易看到我，所以大家這樣叫我。'],
   /* 交通工具 */
-  ['v1','policecar','警車','n','v'],['v2','bus','公車','n','v'],['v3','garbagetruck','垃圾車','n','v'],
-  ['v4','ambulance','救護車','n','v'],['v5','ferry','渡輪','n','v'],['v6','excavator','挖土機','n','v'],
-  ['v7','firetruck','消防車','r','v'],['v8','gondola','貓空纜車','r','v'],['v9','hsr','高鐵','r','v'],
-  ['v10','forestrain','阿里山小火車','s','v'],
+  ['v1','policecar','警車','n','v','喔咿—喔咿—我來了！需要幫忙就找我。'],
+  ['v2','bus','公車','n','v','上車要抓好扶手喔，我要出發囉！'],
+  ['v3','garbagetruck','垃圾車','n','v','我會一邊唱歌一邊來，你會唱我的歌嗎？'],
+  ['v4','ambulance','救護車','n','v','聽到我的聲音，大家都會讓路給我。'],
+  ['v5','ferry','渡輪','n','v','我載大家過海，到小島上去玩！'],
+  ['v6','excavator','挖土機','n','v','我的手臂力氣超大，一口氣挖起一大堆土！'],
+  ['v7','firetruck','消防車','r','v','我的肚子裡裝滿水，失火的時候，我馬上就到！'],
+  ['v8','gondola','貓空纜車','r','v','坐我上山，低頭就看得到整個台北。'],
+  ['v9','hsr','高鐵','r','v','我跑得好快，一下子就從北部到南部了！'],
+  ['v10','forestrain','阿里山小火車','s','v','我繞著山轉圈圈，慢慢爬到山頂看日出。'],
   /* 恐龍時代 */
-  ['n2','stegosaurus','劍龍','n','n'],['n3','brachiosaurus','腕龍','n','n'],['n4','parasaur','副櫛龍','n','n'],
-  ['n8','pterosaur','翼龍','n','n'],['n5','dinoegg','恐龍蛋','n','n'],['n6','footprint','腳印化石','n','n'],
-  ['n1','triceratops','三角龍','r','n'],['n7','trex','暴龍','r','n'],['n9','mosasaur','滄龍','r','n'],
-  ['n10','amber','琥珀小恐龍','s','n'],
+  ['n2','stegosaurus','劍龍','n','n','我背上的板子像一排小山，你數得出幾片嗎？'],
+  ['n3','brachiosaurus','腕龍','n','n','我的脖子好長，可以吃到最高的樹葉！'],
+  ['n4','parasaur','副櫛龍','n','n','我頭上的管子會發出聲音，像在吹喇叭。'],
+  ['n8','pterosaur','翼龍','n','n','我會在天上飛，可是我不是鳥，也不是恐龍喔！'],
+  ['n5','dinoegg','恐龍蛋','n','n','裡面住著小恐龍，噓——不要吵醒他。'],
+  ['n6','footprint','腳印化石','n','n','好久好久以前留下來的腳印，比你的大好多。'],
+  ['n1','triceratops','三角龍','r','n','我頭上有三支角，是不是很威風？'],
+  ['n7','trex','暴龍','r','n','我的牙齒又大又尖，可是我的手超級短！'],
+  ['n9','mosasaur','滄龍','r','n','我住在海裡，牙齒又大又多，不過我也不是恐龍喔。'],
+  ['n10','amber','琥珀小恐龍','s','n','我被包在金黃色的石頭裡，睡了好久好久。'],
   /* 台灣景點：收集滿 48 張才解鎖的三張獎盃（編號沿用舊的，存檔才不會掉）*/
-  ['t8','taipei101','台北 101','s','t'],['t10','jadeMt','玉山','s','t'],['t6','temple','廟宇','s','t'],
+  ['t8','taipei101','台北 101','s','t','我像一個一個往上疊的禮物盒，跨年還會放煙火！'],
+  ['t10','jadeMt','玉山','s','t','我是台灣最高的地方，冬天頭上會戴一頂白雪帽子。'],
+  ['t6','temple','廟宇','s','t','我的屋頂上有好多神獸，你找得到幾條龍？'],
   /* 特別節慶 */
   /* 照一年的時間順序：春節 → 元宵 → 端午 → 中秋 → 國慶 → 冬至 → 聖誕 */
-  ['f6','couplet','春聯','n','f'],['f9','festivallantern','花燈','n','f'],['f3','zongzi','粽子','n','f'],
-  ['f4','mooncake','月餅','n','f'],['f2','tangyuan','湯圓','n','f'],['f1','xmastree','聖誕樹','n','f'],
-  ['f7','lionDance','舞獅','r','f'],['f8','dragonboat','龍舟','r','f'],['f5','fireworks','國慶煙火','r','f'],
-  ['f10','skylantern','平溪天燈','s','f']
-].map(([id,emo,name,rar,theme])=>({id,emo,name,rar,theme}));   /* emo 是 ART 的 key */
+  ['f6','couplet','春聯','n','f','過年要把我貼在門上，你家貼了嗎？'],
+  ['f9','festivallantern','花燈','n','f','元宵節提著我出門，整條街都亮起來！'],
+  ['f3','zongzi','粽子','n','f','端午節吃我，你喜歡南部粽還是北部粽？'],
+  ['f4','mooncake','月餅','n','f','中秋節一邊看月亮一邊吃我，最棒了！'],
+  ['f2','tangyuan','湯圓','n','f','冬至到了會看到我，你喜歡花生還是芝麻口味？'],
+  ['f1','xmastree','聖誕樹','n','f','我喜歡亮晶晶，只有我看得見聖誕老公公！'],
+  ['f7','lionDance','舞獅','r','f','咚咚鏘！我一來，大家就知道過年了。'],
+  ['f8','dragonboat','龍舟','r','f','大家一起划，鼓聲咚咚咚，看誰最快！'],
+  ['f5','fireworks','國慶煙火','r','f','砰！我在天上開出好大一朵花。'],
+  ['f10','skylantern','平溪天燈','s','f','寫下願望放我飛上天，你想許哪一個願望呢？']
+].map(([id,emo,name,rar,theme,desc])=>({id,emo,name,rar,theme,desc}));   /* emo 是 ART 的 key；desc 是點開貼紙時它自己說的那句話 */
 /* 舊版「奇幻宇宙」整類換成「恐龍時代」，位置一一對應，收集數字才不會歸零 */
 const STICKER_OLD = {m1:'n1',m2:'n2',m3:'n3',m4:'n4',m5:'n5',m6:'n6',m7:'n7',m8:'n8',m9:'n9',m10:'n10',
   t1:'d4', t9:'v5'};   /* 曬柿餅搬去甜點派對、熱氣球搬去交通工具 */
@@ -1637,7 +1680,7 @@ const PRAISE = ['答對了！','就是這樣！','完全正確！','你算出來
 /* 字型自己會畫注音，這裡只放「預設讀音不對」的字：字後面那個看不見的
    異體字選擇子（U+E01E0~5）會挑出正確的讀音，E01E0 代表不標注音 */
 const ZY_CHAR_SRC = "什\uDB40\uDDE0,喔\uDB40\uDDE1,囉\uDB40\uDDE2,鑽\uDB40\uDDE1";
-const ZY_WORD_SRC = "一下=一\uDB40\uDDE1下,一個=一\uDB40\uDDE1個,一台=一\uDB40\uDDE2台,一回=一\uDB40\uDDE2回,一定=一\uDB40\uDDE1定,一對=一\uDB40\uDDE1對,一張=一\uDB40\uDDE2張,一排=一\uDB40\uDDE2排,一枚=一\uDB40\uDDE2枚,一格=一\uDB40\uDDE2格,一條=一\uDB40\uDDE2條,一樣=一\uDB40\uDDE1樣,一次=一\uDB40\uDDE1次,一步=一\uDB40\uDDE1步,一段=一\uDB40\uDDE1段,一起=一\uDB40\uDDE2起,一遍=一\uDB40\uDDE1遍,一關=一\uDB40\uDDE2關,一頁=一\uDB40\uDDE1頁,一顆=一\uDB40\uDDE2顆,一題=一\uDB40\uDDE2題,一點=一\uDB40\uDDE2點,不一樣=不一\uDB40\uDDE1樣,不再=不\uDB40\uDDE1再,不到=不\uDB40\uDDE1到,不受=不\uDB40\uDDE1受,不太=不\uDB40\uDDE1太,不是=不\uDB40\uDDE1是,不會=不\uDB40\uDDE1會,不用=不\uDB40\uDDE1用,不算=不\uDB40\uDDE1算,不要=不\uDB40\uDDE1要,不見=不\uDB40\uDDE1見,不計=不\uDB40\uDDE1計,再長=再長\uDB40\uDDE1,地學=地\uDB40\uDDE1學,家長=家長\uDB40\uDDE1,應用=應\uDB40\uDDE1用,數數看=數\uDB40\uDDE1數\uDB40\uDDE1看,更新=更\uDB40\uDDE1新,重新=重\uDB40\uDDE1新,重玩=重\uDB40\uDDE1玩,長大=長\uDB40\uDDE1大";
+const ZY_WORD_SRC = "一下=一\uDB40\uDDE1下,一來=一\uDB40\uDDE2來,一個=一\uDB40\uDDE1個,一口=一\uDB40\uDDE2口,一台=一\uDB40\uDDE2台,一回=一\uDB40\uDDE2回,一大=一\uDB40\uDDE1大,一定=一\uDB40\uDDE1定,一對=一\uDB40\uDDE1對,一張=一\uDB40\uDDE2張,一排=一\uDB40\uDDE2排,一放=一\uDB40\uDDE1放,一朵=一\uDB40\uDDE2朵,一枚=一\uDB40\uDDE2枚,一根=一\uDB40\uDDE2根,一格=一\uDB40\uDDE2格,一條=一\uDB40\uDDE2條,一樣=一\uDB40\uDDE1樣,一次=一\uDB40\uDDE1次,一步=一\uDB40\uDDE1步,一段=一\uDB40\uDDE1段,一起=一\uDB40\uDDE2起,一遍=一\uDB40\uDDE1遍,一邊=一\uDB40\uDDE2邊,一間=一\uDB40\uDDE2間,一關=一\uDB40\uDDE2關,一頁=一\uDB40\uDDE1頁,一頂=一\uDB40\uDDE2頂,一顆=一\uDB40\uDDE2顆,一題=一\uDB40\uDDE2題,一點=一\uDB40\uDDE2點,不一樣=不一\uDB40\uDDE1樣,不像=不\uDB40\uDDE1像,不再=不\uDB40\uDDE1再,不到=不\uDB40\uDDE1到,不受=不\uDB40\uDDE1受,不太=不\uDB40\uDDE1太,不是=不\uDB40\uDDE1是,不會=不\uDB40\uDDE1會,不用=不\uDB40\uDDE1用,不算=不\uDB40\uDDE1算,不要=不\uDB40\uDDE1要,不見=不\uDB40\uDDE1見,不計=不\uDB40\uDDE1計,不過=不\uDB40\uDDE1過,再長=再長\uDB40\uDDE1,吸得到=吸得\uDB40\uDDE1到,地學=地\uDB40\uDDE1學,家長=家長\uDB40\uDDE1,應用=應\uDB40\uDDE1用,找得到=找得\uDB40\uDDE1到,數得出=數\uDB40\uDDE1得\uDB40\uDDE1出,數數看=數\uDB40\uDDE1數\uDB40\uDDE1看,更新=更\uDB40\uDDE1新,看得到=看得\uDB40\uDDE1到,看得見=看得\uDB40\uDDE1見,石頭縫=石頭縫\uDB40\uDDE1,背在=背\uDB40\uDDE1在,變得=變得\uDB40\uDDE1,跑得好=跑得\uDB40\uDDE1好,轉圈=轉\uDB40\uDDE1圈,重新=重\uDB40\uDDE1新,重玩=重\uDB40\uDDE1玩,長大=長\uDB40\uDDE1大,長好多=長\uDB40\uDDE1好多,黑冠=黑冠\uDB40\uDDE1";
 /* ZY-TABLE-END */
 const ZY_C = {}, ZY_W = {};
 let ZY_WMAX = 0;
@@ -2609,6 +2652,9 @@ leopardcat:`<path d="M5.6,8.4 4.8,3.6 9.2,6.4ZM18.4,8.4 19.2,3.6 14.8,6.4Z" fill
 blackbear:`<circle cx="6" cy="7" r="2.9" fill="#4A4540"/><circle cx="18" cy="7" r="2.9" fill="#4A4540"/><ellipse cx="12" cy="13.8" rx="7.4" ry="6.9" fill="#55504A"/><path d="M8.4,17.2 12,21.2 15.6,17.2" fill="none" stroke="#F7EFDC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="12" cy="15.2" rx="3.3" ry="2.5" fill="#8A8278"/><circle cx="9.5" cy="12" r="1.05" fill="#F7EFDC"/><circle cx="14.5" cy="12" r="1.05" fill="#F7EFDC"/><ellipse cx="12" cy="14.4" rx="1.5" ry="1.1" fill="#2E2A26"/>`,
 salmon:`<path d="M21.6,12 17.4,9.2v5.6Z" fill="#7E93A4"/><path d="M1.6,12c0,-2.4 3.6,-4.2 8.4,-4.2S18.4,9.6 18.4,12s-3.6,4.2 -8.4,4.2S1.6,14.4 1.6,12Z" fill="#BCC9D1"/><path d="M1.9,10.8c4.4,-1.2 11,-1.1 15.8,.6 -.1,.7 -.3,1.3 -.6,1.8 -4.6,-1.6 -11,-1.7 -15.3,-.6 -.1,-.3 -.1,-.6 .1,-1.8Z" fill="#DFA0A6"/><path d="M8.4,7.9 9.8,5.4 12.2,7.9Z" fill="#8FA2B0"/><path d="M8.6,16.1 10,18.6 12.4,16.1Z" fill="#8FA2B0"/><path d="M13.8,13.4 15.6,15.4 13.2,15.1Z" fill="#8FA2B0"/><g fill="#5C6B76"><circle cx="7.4" cy="9.4" r=".5"/><circle cx="10.6" cy="9" r=".46"/><circle cx="13.6" cy="9.6" r=".42"/><circle cx="15.8" cy="10.4" r=".36"/><circle cx="9" cy="10.2" r=".34"/></g><path d="M4.6,10.4c.3,1 .3,2.2 0,3.2" fill="none" stroke="#9AA8B2" stroke-width=".5"/><circle cx="3.4" cy="11.6" r="1" fill="#FBF6E8"/><circle cx="3.3" cy="11.6" r=".52" fill="#2E2A26"/>`,
 bfly:`<path d="M11.2,12.2C10.2,5.6 7,2.2 4.2,3.4 1.2,4.7 2.4,9.8 11.2,12.8Z" fill="#6FA8D6"/><path d="M11.2,12.6C10.4,17.8 8,21.2 5.4,20.6 2.6,20 2.6,15.6 11.2,12.8Z" fill="#8FC2E4"/><path d="M12.8,12.2C13.8,5.6 17,2.2 19.8,3.4 22.8,4.7 21.6,9.8 12.8,12.8Z" fill="#6FA8D6"/><path d="M12.8,12.6C13.6,17.8 16,21.2 18.6,20.6 21.4,20 21.4,15.6 12.8,12.8Z" fill="#8FC2E4"/><path d="M5.6,5c2.4,1.4 4.2,3.6 5,6.2M18.4,5c-2.4,1.4 -4.2,3.6 -5,6.2" stroke="#DCEFFA" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M6.4,17.6c1.6,-1.4 3.1,-2.9 4,-4.2M17.6,17.6c-1.6,-1.4 -3.1,-2.9 -4,-4.2" stroke="#B8DCF2" stroke-width="1.2" fill="none" stroke-linecap="round"/><ellipse cx="7.2" cy="7.4" rx="1.4" ry="1" fill="#CFE8F8" transform="rotate(32 7.2 7.4)"/><ellipse cx="16.8" cy="7.4" rx="1.4" ry="1" fill="#CFE8F8" transform="rotate(-32 16.8 7.4)"/><rect x="11.1" y="6.8" width="1.8" height="11" rx=".9" fill="#4A5260"/><path d="M11.4,6.8 9.2,3.3M12.6,6.8 14.8,3.3" stroke="#4A5260" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="9.2" cy="3.3" r=".88" fill="#4A5260"/><circle cx="14.8" cy="3.3" r=".88" fill="#4A5260"/>`,
+sparrow:`<path d="M15.2,12.4 22.6,15.8 22.1,18.2 14.4,15.2Z" fill="#8A6244"/><ellipse cx="11.2" cy="13.6" rx="6" ry="5.6" fill="#C79A6C"/><path d="M12.2,10.2c3.1,-.4 5.2,1.2 5.6,3.8 .4,2.3 -.9,4 -2.7,4.3 -1.5,-2.7 -2.4,-5.4 -2.9,-8.1Z" fill="#9E7148"/><g stroke="#7E5A3A" stroke-width=".6" stroke-linecap="round"><path d="M13.4,11.6 15.9,12.6M13.1,13.5 16.3,14.6M13.2,15.4 15.9,16.4"/></g><circle cx="8.9" cy="8.6" r="3.6" fill="#CFA679"/><path d="M8.9,5a3.6,3.6 0 0 0 -3.55,3.05c2.3,-1.25 4.85,-1.2 7.1,.15A3.6,3.6 0 0 0 8.9,5Z" fill="#9A6236"/><path d="M6.6,9.9c1.6,-.9 3.6,-.85 5.3,.15 -.35,1.35 -1.5,2.2 -2.9,2.15 -1.3,-.05 -2.25,-.9 -2.4,-2.3Z" fill="#F4EDDE"/><path d="M5.8,10.6c1.15,.1 1.9,1 1.8,2.15 -1.15,.5 -2.2,.1 -2.75,-.95Z" fill="#3A3230"/><path d="M5.6,8.6 2.3,9.4 5.6,10.7Z" fill="#6E5A48"/><circle cx="8.6" cy="7.6" r="1" fill="#FBF6E8"/><circle cx="8.6" cy="7.6" r=".52" fill="#2A2420"/><path d="M9.5,18.8 8.9,21.3M12.1,19 11.9,21.5" stroke="#C08A5E" stroke-width="1.2" stroke-linecap="round"/>`,
+nightheron:`<path d="M17.8,13.9 23.2,16.3 18.6,19.3Z" fill="#A2743F"/><ellipse cx="13.4" cy="16.4" rx="7.3" ry="4.5" transform="rotate(-7 13.4 16.4)" fill="#B2804F"/><path d="M11.4,13c3.6,-.5 6.6,.7 8.4,3.2 .8,1.1 .5,2.1 -.9,2.7 -2.8,1.2 -5.4,1 -7.8,-.7 -.6,-1.9 -.5,-3.6 .3,-5.2Z" fill="#9A6B3C"/><g stroke="#7E5631" stroke-width=".58" stroke-linecap="round"><path d="M12.9,14.5 16.4,15.1M12.7,16.2 17.6,16.8M13.3,17.9 16.6,18.4"/></g><path d="M10.6,15c-1,-2.6 -1.2,-5 -.7,-7.1" stroke="#CE9C64" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="9.6" cy="6.6" r="3.6" fill="#CE9C64"/><path d="M9.6,3a3.6,3.6 0 0 0 -3.4,2.45c2.15,-.95 4.5,-.9 6.75,.3A3.6,3.6 0 0 0 9.6,3Z" fill="#2E2A28"/><path d="M12.1,3.95c1.2,-.25 2.4,-.2 3.5,.15 -1.2,.3 -2.1,.8 -2.7,1.5Z" fill="#2E2A28"/><path d="M6.1,6.8 .9,8.1 6,9.6Z" fill="#4A4038"/><path d="M6.1,6.8 .9,8.1 6.05,8.6Z" fill="#6B5B48"/><circle cx="9.2" cy="6.4" r="1.05" fill="#F2D799"/><circle cx="9.2" cy="6.4" r=".55" fill="#2A2420"/><path d="M11.4,20.6 10.8,22.8M14.2,20.8 14,23" stroke="#D9A14E" stroke-width="1.2" stroke-linecap="round"/>`,
+mikado:`<path d="M13.4,12.6 23.2,16.2 23,18.3 12.8,15.9Z" fill="#333E57"/><g stroke="#EDE7DA" stroke-width=".8" stroke-linecap="round"><path d="M15.8,13.5 15.6,15.6M18.4,14.4 18.2,16.5M21,15.4 20.8,17.4"/></g><ellipse cx="10.2" cy="13.6" rx="6" ry="5.6" fill="#3E4A66"/><path d="M11.2,10.3c3,-.3 5,1.4 5.3,4 .3,2.3 -1,3.9 -2.8,4.1 -1.5,-2.7 -2.3,-5.4 -2.5,-8.1Z" fill="#2E3850"/><g stroke="#E4DFD2" stroke-width=".75" stroke-linecap="round"><path d="M12.1,11.8 14.7,12.6M12,13.8 15.2,14.6M12.4,15.8 14.8,16.6"/></g><circle cx="8.2" cy="8.2" r="3.4" fill="#333E57"/><path d="M8.2,4.8a3.4,3.4 0 0 1 2.9,1.6c-1.3,.7 -2.6,.8 -3.9,.3 .3,-.7 .6,-1.3 1,-1.9Z" fill="#44506C"/><ellipse cx="8.9" cy="9.2" rx="2" ry="1.45" fill="#C0453D" transform="rotate(-12 8.9 9.2)"/><path d="M5,8.2 1.7,8.9 5,10.2Z" fill="#C9B183"/><circle cx="8" cy="7.5" r="1" fill="#FBF6E8"/><circle cx="8" cy="7.5" r=".52" fill="#2A2420"/><path d="M8.6,18.8 8,21.4M11.2,19 11,21.6" stroke="#8A8072" stroke-width="1.2" stroke-linecap="round"/>`,
 /* 甜點派對（台灣點心）*/
 eggcake:`<path d="M6,10.8h12l-1,9.8a1.6,1.6 0 0 1 -1.6,1.4H8.6A1.6,1.6 0 0 1 7,20.6Z" fill="#E8D5B0"/><path d="M6,10.8h12l-.3,2.8H6.3Z" fill="#D6BF95"/><circle cx="8.5" cy="8.6" r="3.2" fill="#E8B96A" stroke="#CC9A4E" stroke-width=".7"/><circle cx="15.5" cy="8.6" r="3.2" fill="#E8B96A" stroke="#CC9A4E" stroke-width=".7"/><circle cx="12" cy="5.8" r="3.3" fill="#F2CC84" stroke="#D9AE63" stroke-width=".7"/><circle cx="10.8" cy="5.2" r=".55" fill="#9A6B34"/><circle cx="13.2" cy="5.2" r=".55" fill="#9A6B34"/><path d="M11.3,6.9a1.1,1.1 0 0 0 1.4,0" stroke="#9A6B34" stroke-width=".7" fill="none" stroke-linecap="round"/>`,
 wheelcake:`<ellipse cx="12" cy="13.6" rx="8.4" ry="7" fill="#DFB06A"/><ellipse cx="12" cy="11.8" rx="8.4" ry="7" fill="#F0CC8C"/><ellipse cx="12" cy="11.8" rx="5.7" ry="4.7" fill="#E8BE78"/><path d="M8.6,9.9a5,5 0 0 1 6.8,0" stroke="#D4A75E" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M6.4,15.4c2.8,1.5 8.4,1.5 11.2,0 -.3,1 -1,1.8 -1.8,2.3 -2.4,1 -5.2,1 -7.6,0a6,6 0 0 1 -1.8,-2.3Z" fill="#8A5C52"/>`,
@@ -2957,7 +3003,7 @@ function riseHome(){
 /* 補氣站的球：粉紅色，橫跨整排放在六顆氣球的最下面。
    今天沒有題目可以補就整顆不出現；訪客模式不留紀錄，所以也不顯示。
    灰字跟乘法實戰家同一套規矩：金幣不要只躲在說明裡，有得拿就直接寫在氣球上。
-   寫「全部答對有 1 枚」不寫「補氣完拿金幣」—— 答錯了沒有金幣，講滿了小孩會覺得被騙 */
+   寫「練完就有 1 枚」—— 現在真的是練完就有，不必全對，所以這句話是實話 */
 const BAL_PUMP = ['#F6E6EE','#E3C3D4','#A77391'];
 function pumpBalloonHTML(m){
   if(GUEST) return '';
@@ -2966,7 +3012,7 @@ function pumpBalloonHTML(m){
   return `<button class="bal wide" data-act="pump"
       style="${cvar(BAL_PUMP)};--d:${(MODES.length*0.43).toFixed(2)}s;--t:5.2s">
       <span class="env">${balloon({shape:'solid', glyph:'pump', deflate:true, lie:true})}<span class="tag pump">請幫我補氣 ${n} 題！</span></span>
-      <span class="sub">${pumpCoinLeft()?`之前不熟的題目　${ic('coin')} 全部答對有 1 枚`:'之前不熟的題目，再想一次'}</span></button>`;
+      <span class="sub">${pumpCoinLeft()?`之前不熟的題目　${ic('coin')} 練完就有 1 枚`:'之前不熟的題目，再想一次'}</span></button>`;
 }
 function balloonsHTML(m){
   return MODES.map((x,i)=>`<button class="bal" data-act="${x.act}"
@@ -3004,7 +3050,7 @@ const HELP = {
     '這些是之前不熟的題目。',
     '慢慢想，想起來再按。',
     '同一題隔天再答對一次，就補好了。',
-    '全部答對有 1 枚金幣。']},
+    '練完就有 1 枚金幣。']},
   play:{t:'怎麼按？', li:[
     '打數字，再按「確定」。',
     '答完會唸一次口訣。',
@@ -3075,7 +3121,7 @@ const INFO = {
       '一個攤子三件事都做到，還會多送你。',
       `乘法實戰家：過一關 1 枚，今天最多 ${STAGE_CAP} 枚。`,
       `比快挑戰：答對 ${TIMED_GOAL} 題，有 1 枚。`];
-    if(!GUEST && pumpDue().length) li.push('補氣站：那幾題全部答對，有 1 枚。');
+    if(!GUEST && pumpDue().length) li.push('補氣站：把那幾題練完，有 1 枚。');
     li.push(`${DRAW_COST} 枚金幣可以轉一次轉蛋。`);
     li.push('今天的拿完了，明天會再長出來。');
     return li;
@@ -3273,12 +3319,18 @@ function readName(){ const i=$('#nameInput'); return i ? i.value.trim().slice(0,
 /* 稀有和閃亮不用分類色，改用自己的底色，一眼就看得出是特殊款 */
 const RAR_BG = { r:'#D3E6F4', s:'#F8E4BA' };
 function sbg(s){ return RAR_BG[s.rar] || THEMES[s.theme].bg; }
-/* 左邊三欄排普通、右邊兩欄排稀有和閃亮，特殊款就自成一區 */
+/* 圖鑑是五欄：每一列先排三張普通，再排兩張特殊，所以左邊三欄是普通、右邊兩欄是稀有和閃亮。
+   原本寫死 6／3／1，動物朋友加了三隻鳥變成 8／3／2 就排不出來了，改成不管幾張都照同一個規則鋪。
+   張數不是 5 的倍數時最後一列會少幾格，左普通右特殊的關係仍然成立 */
 function bookOrder(list){
-  const n=list.filter(x=>x.rar==='n'), r=list.filter(x=>x.rar==='r'), p=list.filter(x=>x.rar==='s');
-  return (n.length===6 && r.length===3 && p.length===1)
-    ? [n[0],n[1],n[2], r[0],r[1], n[3],n[4],n[5], r[2], p[0]]
-    : n.concat(r,p);
+  const n=list.filter(x=>x.rar==='n');
+  const sp=list.filter(x=>x.rar==='r').concat(list.filter(x=>x.rar==='s'));
+  const out=[]; let i=0, j=0;
+  while(i<n.length || j<sp.length){
+    for(let k=0;k<3 && i<n.length;k++) out.push(n[i++]);
+    for(let k=0;k<2 && j<sp.length;k++) out.push(sp[j++]);
+  }
+  return out;
 }
 function stickerHTML(s, extra=''){
   return `<button class="sticker r-${s.rar}" style="--sbg:${sbg(s)}" data-act="peek" data-arg="${s.id}" aria-label="${s.name}" ${extra}><span class="emo">${art(s.emo)}</span></button>`;
@@ -3761,7 +3813,9 @@ const VIEWS = {
             : `<div class="stat"><b>${r.maxCombo}</b><span>最多連續答對</span></div>`}
         </div>
         ${r.pump && r.healed.length ? `<p class="qsum">${r.healed.join('、')} 補好氣了。</p>` : ''}
-        ${r.pump ? `<p class="qsum">${r.left ? `還有 ${r.left} 題可以補。`
+        ${r.pump ? `<p class="qsum">${r.left
+            ? `還有 ${r.left} 題今天沒出到，再玩一次就會出現。`
+            : !r.allOk ? '今天沒想起來的那幾題，明天會再來找你，慢慢來就好。'
             : r.rest ? '剩下的明天再來補。' : '全部的題目都補好了！'}</p>` : ''}
         <p class="qsum">今日任務完成 ${dn}/6</p>
         ${claimable?`<p class="getcoin">${ic('coin')} 攤子有金幣可以拿了，回首頁點它。</p>`:''}
@@ -3888,10 +3942,12 @@ function startPump(){
 function finishPump(){
   const d=ensureDaily(), m=me();
   const score=game.firstCorrect, total=game.total, allOk=score===total;
-  /* 全部答對才有金幣，一天一枚。答錯了當天還可以再挑戰，但那一枚今天就沒有了嗎？
-     沒有——只要哪一次全對就給，所以這裡不記「失敗」，只記「拿過了」。
+  /* 把今天的題目練完就有 1 枚，一天一枚。原本是「全部答對才有」，但補氣站裝的
+     正好是這個小孩自己答錯過的題目 —— 全站最難的一關卻只有它要求完美，
+     跟「誇努力不誇結果」是衝突的。而且答錯的題目當天不會再出現（pumpAdd 會把它推到明天），
+     所以「今天再挑戰一次」根本做不到，那一枚等於直接沒了。
      跟另外兩個遊戲一樣，這裡只掛著，按了才入帳（takeCoin）*/
-  const coins = (allOk && !d.p.pumpCoins && !GUEST) ? 1 : 0;
+  const coins = (!d.p.pumpCoins && !GUEST) ? 1 : 0;
   d.p.pumps++;
   markPlayed();
   game.result={timed:false, pump:true, hard:false, allOk, coins, pend:'pump',
@@ -4334,6 +4390,7 @@ function showReveal(s,isNew){
     <h3>${isNew?'得到新貼紙！':s.name}</h3>
     ${isNew?`<p style="font-size:20px;color:var(--ink);font-weight:700">${s.name}</p>`:''}
     <span class="rar ${s.rar}">${RAR_LABEL[s.rar]}</span>
+    ${s.desc?`<p class="sdesc">${s.desc}</p>`:''}
     <p>${THEMES[s.theme].name}${DATE_RE.test(got||'')?`，${got.replace(/^(\d+)-(\d+)-(\d+)$/,(m,y,mo,d)=>`${+mo} 月 ${+d} 日`)}收集到`:''}</p>
     <div class="row">
       ${got?`<button class="btn ${me().buddy===s.id?'':'sage'}" data-act="buddy" data-arg="${s.id}">${me().buddy===s.id?'回去休息':'陪我玩'}</button>`:''}

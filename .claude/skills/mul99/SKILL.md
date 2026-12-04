@@ -39,7 +39,8 @@ $OLD/fontenv/bin/python3 make-font.py \
   $OLD/fontdl/BpmfGenSenRounded-M.ttf $OLD/fontdl/BpmfGenSenRounded-B.ttf
 ```
 
-- 目前 **1088 字**。字數只會往上，突然變少代表有東西被誤刪。
+- 目前 **1157 字**。字數只會往上，突然變少代表有東西被誤刪（比對 cmap 時「消失」那一欄原則上要是空的；
+  2026-12-04 掉了一個「敗」是因為改寫 JS 註解，`HAN.findall` 連註解一起算，無害）。
 - 唯一的警告「什=ㄕㄜˊ 字型只有 shen2／shi2」是舊有的、無害。
 - `$OLD` 是**更早一個 session 的暫存區，隨時可能被清掉**（2026-11-26 就被清掉過一次）。
   清掉的話在自己的 scratchpad 重建，兩步都不用問人：
@@ -154,7 +155,7 @@ curl -s "https://slowlywithlili.github.io/mul99/?cb=$RANDOM" -o /tmp/live.html
 
 ```bash
 cd ~/personal/mul99-tests
-./run.sh              # 完整矩陣（25 支）
+./run.sh              # 完整矩陣（26 支）
 ./run.sh r3.html      # 只跑一支
 ```
 
@@ -226,7 +227,7 @@ LINE 和 Facebook 用**網址**當快取的鍵，檔名沒變就繼續拿舊的�
 
 | 位置 | 內容 |
 |---|---|
-| :1006 `THEMES` / :1021 `STICKERS` | 63 張台灣主題貼紙，七個分類 |
+| :1006 `THEMES` / :1021 `STICKERS` | 66 張台灣主題貼紙，七個分類。每筆第六欄 `desc` 是點開貼紙時它自己說的那句話 |
 | :1059 `STAGES` | 乘法實戰家 12 關 |
 | :1067 `STAGE_CAP` / `TIMED_GOAL` / `DRAW_COST` | **金幣調校常數** |
 | :1074 `SNAKE_LV` / :1082 `PAIR_LV` | 貪食蛇、配對的難度 |
