@@ -39,7 +39,7 @@ $OLD/fontenv/bin/python3 make-font.py \
   $OLD/fontdl/BpmfGenSenRounded-M.ttf $OLD/fontdl/BpmfGenSenRounded-B.ttf
 ```
 
-- 目前 **1168 字**。字數只會往上，突然變少代表有東西被誤刪（比對 cmap 時「消失」那一欄原則上要是空的；
+- 目前 **1170 字**。字數只會往上，突然變少代表有東西被誤刪（比對 cmap 時「消失」那一欄原則上要是空的；
   2026-12-04 掉了一個「敗」是因為改寫 JS 註解，`HAN.findall` 連註解一起算，無害）。
 - 唯一的警告「什=ㄕㄜˊ 字型只有 shen2／shi2」是舊有的、無害。
 - `$OLD` 是**更早一個 session 的暫存區，隨時可能被清掉**（2026-11-26 就被清掉過一次）。

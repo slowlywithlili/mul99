@@ -3897,18 +3897,18 @@ const VIEWS = {
     const nl=nextLock();
     view.innerHTML=`
       <div class="backrow"><button class="iconbtn" data-act="home" aria-label="返回">${ic('back')}</button><h2>我的轉蛋機 ${total}/${STICKERS.length}</h2></div>
-      ${/* 兩種狀況都用同一句開頭：點貼紙才是這一頁最重要的動作。
-            金幣要幾枚在下面的「一次要 3 枚」和轉蛋按鈕上各寫過一次了，這裡不重複，
-            只有金幣不夠的時候才多講一句「去哪裡拿」—— 那件事畫面上沒有別的地方寫 */''}
-      ${helper(`點一下貼紙，它有話想跟你說，也可以叫它出來陪你玩。`+
-        (me().coins>=DRAW_COST?'':'想再轉一次，去首頁攤子做任務拿金幣。'))}
+      ${/* 一句就好。金幣要幾枚、不夠的話去哪裡拿，下面那張卡片自己會講，
+            說明句再寫一次只會變成三行，小孩就不讀了。
+            「貼紙會說話」交給 sayHiSticker() 那個彈窗和每次轉到新貼紙的揭曉畫面，
+            這裡只負責讓他想按下去 —— 按下去三件事（說話、陪玩、頭像）就都看得到了 */''}
+      ${helper('點一下貼紙，可以叫它出來陪你玩，也可以換成你的頭像喔！')}
       ${nl?`<p class="nextlock">${ic('lock')}<span>再收集到 <b>${nl.left}</b> 張，就會打開「${THEMES[nl.th].name}」。</span></p>`:''}
       <section class="card gacha">
         <div class="machine" id="machine" aria-hidden="true">${gachaSVG()}</div>
         <div class="gachainfo">
           <p class="coinline">金幣<b>${me().coins}</b>枚<small>一次要 ${DRAW_COST} 枚</small></p>
           <button class="btn big sun" id="drawbtn" data-act="draw" ${me().coins>=DRAW_COST?'':'disabled'}>轉一次<small>${DRAW_COST} 枚金幣</small></button>
-          <p class="hint">${me().coins>=DRAW_COST?'每次都會拿到還沒有的貼紙':`還差 ${DRAW_COST-me().coins} 枚金幣`}</p>
+          <p class="hint">${me().coins>=DRAW_COST?'每次都會拿到還沒有的貼紙':`還差 ${DRAW_COST-me().coins} 枚金幣，回首頁做攤子任務`}</p>
         </div>
       </section>
       ${groups}`;
@@ -4431,7 +4431,7 @@ function sayHiSticker(){
   m.seenTalk=1; save();                      /* 先記起來再跳，中途離開也不會再跳一次 */
   showModal(`<div class="reveal"><div class="sticker r-${s.rar}" style="--sbg:${sbg(s)}"><span class="emo">${art(s.emo)}</span></div></div>
     <h3>看看貼紙朋友，他們有話想跟你說！</h3>
-    <p>點一下任何一張貼紙，就會聽到它說話。</p>
+    <p>點一下任何一張貼紙，就會看到它想說的話。</p>
     <div class="row"><button class="btn sun big" data-focus data-act="closeModal">好！</button></div>`);
   sfx.tap();
 }
