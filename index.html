@@ -514,6 +514,79 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
 .snlv.on > span{color:var(--on-color);opacity:.85}
 .snlv.e.on{background:var(--mint)} .snlv.m.on{background:#9FB7CB}
 .snlv.h.on{background:var(--sun)}
+/* 「給大人的說明」的頁面目錄：一排小圓鈕，窄螢幕自己換行。
+   字小但按壓範圍要撐到 44px，所以用 ::after 往外撐（不影響版面高度）*/
+.abindex{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.abchip{position:relative;font-size:17px;line-height:1.3;padding:7px 13px;border-radius:999px;
+  background:var(--surface2);border:1.5px solid var(--hair);color:var(--ink);cursor:pointer;
+  font-family:inherit;transition:transform .08s}
+.abchip::after{content:'';position:absolute;inset:-5px -2px}
+.abchip:active{transform:translateY(2px)}
+/* ---------- Catch me!（會動的答案，點中它）---------- */
+/* 天空是一個固定高度的框，東西在裡面循環。高度用 vh 夾住：
+   太矮了東西會擠成一團，太高了下面的按鈕就要捲才看得到 */
+.sky{position:relative;overflow:hidden;border-radius:24px;border:2px solid var(--hair);
+  height:clamp(290px,50vh,440px);touch-action:manipulation;background:#C6E1F3}
+.skydeco{position:absolute;pointer-events:none}
+.skycloud{fill:var(--cf,#FFFFFF);opacity:.62}
+.skystar{position:absolute;border-radius:50%;background:#FBF6E8;pointer-events:none}
+/* 一個飛行物＝外層負責「飛到哪裡」（JS 寫 transform），內層負責輕輕搖（CSS）。
+   兩個動畫搶同一個 transform 會打架，所以一定要分兩層 */
+.sky-it{position:absolute;top:0;left:0;padding:0;border:0;background:none;
+  cursor:pointer;will-change:transform;z-index:2;line-height:0}
+.sky-in{position:relative;display:block;animation:skysway var(--sw,4.4s) ease-in-out var(--sd,0s) infinite}
+.sky-it svg{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 7px rgba(56,70,92,.24))}
+.sky.dark .sky-it svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.skyn{position:absolute;left:0;right:0;top:var(--ny,40%);transform:translateY(-50%);
+  font-family:var(--num);font-weight:700;font-size:23px;line-height:1;text-align:center;
+  color:#3A332C;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+@media (max-width:430px){ .sky-it{zoom:.88} .skyn{font-size:21px} }
+/* 馴鹿是橫的，數字印在身上那塊紅毯子上（毯子中心大約在左邊三分之一處）*/
+.sky-it.k-deer .skyn{left:4%;right:37%}
+@keyframes skysway{0%,100%{transform:translateX(-5px) rotate(-2.2deg)}50%{transform:translateX(5px) rotate(2.2deg)}}
+/* 點中了：點到的那個先閃一下放大，其他的跟著一起往同一個方向離開。
+   --x0/--y0 是當下的位置，JS 寫進去 */
+.sky-it.hit,.sky-it.away{z-index:5}
+.sky-it.hit .sky-in,.sky-it.away .sky-in{animation:none}
+.sky-it.hit svg{filter:drop-shadow(0 0 13px #F7E2A4) drop-shadow(0 0 28px #F0C462)}
+.sky.dir-up .sky-it.hit{animation:skyout-up .86s cubic-bezier(.32,.08,.5,1) forwards}
+.sky.dir-up .sky-it.away{animation:skyout-up .86s cubic-bezier(.32,.08,.5,1) forwards}
+.sky.dir-down .sky-it.hit,.sky.dir-down .sky-it.away{animation:skyout-down .86s cubic-bezier(.32,.08,.5,1) forwards}
+.sky.dir-right .sky-it.hit,.sky.dir-right .sky-it.away{animation:skyout-right .86s cubic-bezier(.32,.08,.5,1) forwards}
+/* 原地一起消失（雪花用）：先亮一下放大，再淡掉 */
+.sky.dir-fade .sky-it.hit,.sky.dir-fade .sky-it.away{animation:skyout-fade .72s ease-out forwards}
+@keyframes skyout-fade{
+  0%{transform:translate3d(var(--x0,0px),var(--y0,0px),0) scale(1);opacity:1}
+  26%{transform:translate3d(var(--x0,0px),var(--y0,0px),0) scale(1.26);opacity:1}
+  100%{transform:translate3d(var(--x0,0px),var(--y0,0px),0) scale(.5);opacity:0}}
+@keyframes skyout-up{
+  0%{transform:translate3d(var(--x0,0px),var(--y0,0px),0) scale(1)}
+  20%{transform:translate3d(var(--x0,0px),calc(var(--y0,0px) - 10px),0) scale(1.22)}
+  100%{transform:translate3d(var(--x0,0px),calc(var(--y0,0px) - 470px),0) scale(.6);opacity:0}}
+@keyframes skyout-down{
+  0%{transform:translate3d(var(--x0,0px),var(--y0,0px),0) scale(1)}
+  20%{transform:translate3d(var(--x0,0px),calc(var(--y0,0px) + 10px),0) scale(1.22)}
+  100%{transform:translate3d(var(--x0,0px),calc(var(--y0,0px) + 470px),0) scale(.6);opacity:0}}
+@keyframes skyout-right{
+  0%{transform:translate3d(var(--x0,0px),var(--y0,0px),0) scale(1)}
+  20%{transform:translate3d(calc(var(--x0,0px) + 10px),var(--y0,0px),0) scale(1.22)}
+  100%{transform:translate3d(calc(var(--x0,0px) + 440px),var(--y0,0px),0) scale(.6);opacity:0}}
+/* 點錯了不處罰，只是輕輕晃一下 —— 它還會繼續飛，可以再點 */
+.sky-it.miss .sky-in{animation:skyshake .42s ease-in-out}
+@keyframes skyshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){ .sky-in{animation:none} }
+/* 提示句固定在標題下面。沒有字的時候也要佔位，不然天空會跳上跳下 */
+.skynote{min-height:1.6em;text-align:center;font-size:18.5px;line-height:1.45;color:var(--muted);margin:0 0 8px}
+.skynote.on{color:var(--ink);font-weight:700}
+/* 「挑戰！換個問法」：兩行，擺在題目右邊那一排 */
+.skytop{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.skytop .hask{margin-bottom:0}
+.btn.twoline{line-height:1.25;padding:7px 13px;white-space:nowrap}
+.btn.twoline b{display:block;font-size:.92em}
+.btn.twoline small{display:block;font-size:.8em;font-weight:700;opacity:.85}
+/* 主題切換（台灣／聖誕）*/
+.skysets{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.skysets .btn{min-width:7.5em}
 .snhearts{font-size:17px;letter-spacing:1px;white-space:nowrap}
 .snbar{display:flex;gap:3px;flex:1;justify-content:center}
 .snbar i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--hair);background:var(--track)}
@@ -539,8 +612,12 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
 /* 配對消消樂 */
 .snlvs.three{grid-template-columns:repeat(3,1fr);gap:8px}
 .snlvs.three .snlv{padding:9px 8px}
-/* 三個並列的難度：名字跟頁面標題一樣大，符號擺在名字上面才排得下 */
-.snlvs.three .snlv b{display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-size:24px}
+/* 三個並列的難度：名字跟頁面標題一樣大，符號擺在名字上面才排得下。
+   名字四個字（平溪天燈、禮物氣球）在 390px 上排不下，所以這裡允許換行
+   —— 不給換行的話 grid 的 1fr 撐不住內容，整排會往右溢出 */
+.snlvs.three .snlv{min-width:0}
+.snlvs.three .snlv b{display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  font-size:21.5px;white-space:normal;line-height:1.22;overflow-wrap:anywhere}
 .snlvs.three .snlv b .ic{width:22px;height:22px}
 .snlv.s-same.on{background:#E0C3C9} .snlv.s-diff.on{background:#B0A7C6}
 .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -976,6 +1053,9 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
 @keyframes balfloat{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-11px) rotate(.8deg)}}
 /* 補氣站那顆：橫跨整排、置中放在最下面。球身是橫躺的（lie），球體占右半邊、
    籃子在左邊中間，上緣整條是空的 —— 名牌就貼著上緣放，才不會蓋到球上的打氣筒 */
+/* 排不滿一列時多出來的那一顆：自己佔一排、置中，大小跟別顆一樣 */
+.bal.solo{grid-column:1/-1;justify-self:center;width:100%;max-width:calc(50% - 5px)}
+@media (min-width:700px){ .bal.solo{max-width:calc(33.33% - 15px)} }
 .bal.wide{grid-column:1/-1;margin-top:2px}
 .bal.wide .env{max-width:300px}
 @media (min-width:700px){ .bal.wide .env{max-width:330px} }
@@ -1135,7 +1215,16 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
    日期自己填，不要去讀 document.lastModified —— 那是「檔案什麼時候改的」，
    不是「這一筆是哪天的事」，補寫舊紀錄的時候會對不上。 */
 const CHANGELOG_MAX = 5;
+/* 「給大人的說明」那一頁的目錄。六張卡全部列出來 ——
+   只挑其中兩三張做捷徑的話，讀者會問「為什麼是這幾個」。
+   按鈕上的字跟卡片標題要對得上，不然跳過去會懷疑自己跳錯了 */
+const AB_INDEX = [
+  ['ab-tips','重點提醒'], ['ab-home','加到主畫面'], ['ab-save','紀錄存在哪裡'],
+  ['ab-author','認識作者'], ['ab-help','遇到問題'], ['whatsnew','更新紀錄']
+];
 const CHANGELOG = [
+  {d:'2026.12.06', li:[
+    '多了一個新遊戲「Catch me!」，有聖誕關卡可以玩！']},
   {d:'2026.12.04', li:[
     '轉蛋機裡多了三張新貼紙',
     '每張貼紙都加了一句自我介紹，點開貼紙就看得到']}
@@ -1255,6 +1344,295 @@ const RAINBOW = ['#C98C84','#D4A47C','#D6C487','#9BB893','#8FACC4','#9A9BC0','#B
 const SNAKE_LEN0 = 3;                   /* 蛇一開始就有三節 */
 const SNAKE_RAINBOWS = 2;               /* 兩條彩虹就放煙火過關 */
 const SNAKE_WIN = RAINBOW.length * SNAKE_RAINBOWS - SNAKE_LEN0;   /* ＝要吃到 11 個 */
+/* ---------- Catch me! ----------
+   答案坐著東西從畫面上經過（飛的、飄的、跑的都有），點中正確的那一個。
+   一套主題有三個難度，難度只換三件事：飛的東西、飛多快、幾個答案。
+   目前有兩套：台灣（天燈／風箏／火箭）和聖誕（雪花／禮物氣球／馴鹿），在選難度那一頁切換。
+
+   dir＝往哪個方向飛：up 由下往上、down 由上往下、right 由左往右。
+   sec＝從一邊飛到另一邊要幾秒；每答對一題快一點點（up2），但不會快過 min。
+   opts 含正解在內，所以「三個答案」＝1 對 2 錯。
+   ny＝數字印在那個東西的哪個高度（各自的紙面／布面位置不一樣）。
+   bg＝背景，查 SKY_BG。*/
+const SKY_Q = 10;            /* 一回合幾題 */
+const SKY_SETS = [
+  {id:'tw', name:'台灣', lv:[
+    {id:'e', icon:'lantern', kind:'lantern', name:'平溪天燈', d1:'慢慢飄上去',   d2:'四個答案', opts:4, sec:13, min:13,  up2:0,    ny:'45%', dir:'up',    bg:'dusk'},
+    {id:'m', icon:'kite',    kind:'kite',    name:'新竹風箏', d1:'風吹得快一點', d2:'五個答案', opts:5, sec:10, min:7.6, up2:0.3,  ny:'34%', dir:'up',    bg:'day'},
+    {id:'h', icon:'rocket',  kind:'rocket',  name:'島脈火箭', d1:'咻一下就過去', d2:'六個答案', opts:6, sec:7,  min:5,   up2:0.25, ny:'34%', dir:'up',    bg:'space'}
+  ]},
+  {id:'xm', name:'聖誕', lv:[
+    {id:'e', icon:'snow',    kind:'snow',    name:'雪花',     d1:'慢慢飄下來',   d2:'四個答案', opts:4, sec:13, min:13,  up2:0,    ny:'50%', dir:'down',  bg:'snowday', out:'fade'},
+    {id:'m', icon:'gift',    kind:'gift',    name:'禮物',     d1:'慢慢飄上去',   d2:'五個答案', opts:5, sec:10, min:7.6, up2:0.3,  ny:'67%', dir:'up',    bg:'cabin'},
+    {id:'h', icon:'deer',    kind:'deer',    name:'馴鹿',     d1:'跑得超級快',   d2:'六個答案', opts:6, sec:7,  min:5,   up2:0.25, ny:'60%', dir:'right', bg:'night'}
+  ]}
+];
+
+const SKY_SET_BY={}; SKY_SETS.forEach(s=>{ SKY_SET_BY[s.id]=s; });
+/* 飛在天上的東西。每一種自己的畫布比例不一樣（馴鹿是橫的），所以 vb 和 w 要分開記。
+   數字另外用 HTML 疊上去，才吃得到數字字型。
+   這幾張是這個遊戲專用的，不跟貼紙共用 —— 貼紙的平溪天燈是收藏品，用途不一樣 */
+const SKY_ART = {
+  /* 平溪天燈：四種淡色（珊瑚／米白／薄荷／藕粉），一題四盞剛好一人一色。
+     顏色刻意調淡，才像黃昏天空裡那種半透光的紙燈；燈口和接縫線是同色系深一階，
+     沒有這一階，淡色燈紙在橘色的天空上會沒有邊。
+     數字底下壓一塊米白色的橢圓（本來就是燈裡的火光），所以換成哪一色都還是看得清楚 */
+  lantern:{vb:'0 0 60 80', w:84,
+    tints:[['#EC9E92','#D1756A','#D47F74'],
+           ['#F8E8D4','#DCC2A4','#DFC8AE'],
+           ['#A8C8A4','#86AC82','#8CB288'],
+           ['#EBB3C4','#CE8EA3','#D298AC']],
+    svg:`<path d="M12.6,15c11.4,-3.6 23.4,-3.6 34.8,0 -3.2,-5.4 -8.6,-8.4 -17.4,-8.4S15.8,9.6 12.6,15Z" fill="var(--g2,#E2A864)"/>
+    <path d="M12.6,15c11.4,-3.6 23.4,-3.6 34.8,0l-4.4,35.6c-.44,3.6 -2.9,5.8 -6.5,5.8H23.5c-3.6,0 -6.06,-2.2 -6.5,-5.8Z" fill="var(--g1,#FAEDD2)"/>
+    <path d="M22.6,13.8 20.6,56.4M37.4,13.8 39.4,56.4" stroke="var(--g3,#DFAE72)" stroke-width="1.1" opacity=".6"/>
+    <path d="M13.9,24.6c10.6,-2.6 21.6,-2.6 32.2,0" fill="none" stroke="var(--g3,#D08E72)" stroke-width="2" opacity=".5"/>
+    <ellipse cx="30" cy="40" rx="12.6" ry="13" fill="#FFF8E6" opacity=".88"/>
+    <rect x="21.4" y="54.4" width="17.2" height="3.4" rx="1.7" fill="#9A7247"/>
+    <path d="M30,57.2c2.6,3.4 3.7,6.4 3.3,9.6 -2.2,-1.8 -4.4,-1.8 -6.6,0 -.4,-3.2 .7,-6.2 3.3,-9.6Z" fill="#EFA94E"/>
+    <path d="M30,60c1.4,2 2,3.8 1.8,5.6 -1.2,-1 -2.4,-1 -3.6,0 -.2,-1.8 .4,-3.6 1.8,-5.6Z" fill="#F8DE9C"/>`},
+  /* 新竹風箏：五種顏色（紅／黃／綠／藍／紫），一題五支剛好一人一色。
+     數字印在上半截（ny 34%），所以 g2 那一格一定要留淺色 */
+  kite:{vb:'0 0 60 80', w:84,
+    tints:[['#D9685C','#F2C3BC','#B8504A'],
+           ['#EFC164','#FAE6B8','#D09A3E'],
+           ['#86AE80','#C7DCC2','#6B9166'],
+           ['#8FACC4','#BBD1E1','#7C9AB4'],
+           ['#A88CB8','#D6C6DE','#8E739E']],
+    svg:`<path d="M30,3 53,31 30,59 7,31Z" fill="var(--g1,#8FACC4)"/>
+    <path d="M30,3 53,31 30,31Z" fill="var(--g2,#BBD1E1)"/>
+    <path d="M30,59 53,31 30,31Z" fill="var(--g3,#7C9AB4)"/>
+    <path d="M30,3V59M7,31H53" stroke="#F7F2E4" stroke-width="1.5" opacity=".75"/>
+    <path d="M30,59c-6,4.6 6,9 0,13.6s5,7.6 0,7.6" fill="none" stroke="#C98C84" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M24.6,64.2 31.4,66.6M26.2,72.6 33,74.2" stroke="#D6C487" stroke-width="2.2" stroke-linecap="round"/>`},
+  /* 島脈火箭：取名自島脈 MARAHO —— 國家太空中心第一支自主研製的探空火箭，
+     2026 年 8 月在屏東旭海升空，飛了 432 秒、8.1 公里、突破音速。
+     不用飛鼠一號 —— 那支的發射場有部落諮商和違法用地的爭議，不適合當小孩的關卡名。
+     橘箭頭＋白箭身＋橘黑尾翼。白箭身在深色的宇宙背景上最跳，
+     數字直接印在白箭身上就夠清楚，不用再加一塊底牌。
+     只做一種顏色 —— 六支同時在天上，顏色一分兩半的話，小孩會以為顏色有意思 */
+  rocket:{vb:'0 0 60 80', w:84, svg:`<path d="M30,2c8.2,8.4 12.4,17.6 12.4,27.6 0,6.4 -1.6,11.8 -4.4,16.4H22c-2.8,-4.6 -4.4,-10 -4.4,-16.4C17.6,19.6 21.8,10.4 30,2Z" fill="#F4F1E8"/>
+    <path d="M30,2c4.4,4.6 7.6,9.6 9.6,15H20.4C22.4,11.6 25.6,6.6 30,2Z" fill="#E08A3C"/>
+    <path d="M22,38.4 11.4,51.4l1,8.6 9.6,-7.4ZM38,38.4 48.6,51.4l-1,8.6 -9.6,-7.4Z" fill="#E08A3C"/>
+    <path d="M11.4,51.4 12.4,60 16.8,56.6ZM48.6,51.4 47.6,60 43.2,56.6Z" fill="#33303A"/>
+    <rect x="22" y="43.6" width="16" height="4.6" rx="2.3" fill="#33303A"/>
+    <path d="M30,48c3.2,4.6 4.6,8.8 4.2,13.6 -2.8,-2.4 -5.6,-2.4 -8.4,0C25.4,56.8 26.8,52.6 30,48Z" fill="#E9B749"/>
+    <path d="M30,52.6c1.8,2.8 2.6,5.2 2.4,7.8 -1.6,-1.4 -3.2,-1.4 -4.8,0 -.2,-2.6 .6,-5 2.4,-7.8Z" fill="#F3D88E"/>`},
+  /* 雪花：六角形，中間留一塊白底給數字。不用純白，純白在淡藍天空上看不見邊 */
+  snow:{vb:'0 0 72 72', w:82, svg:`<g stroke="#E8F4FB" stroke-width="5.4" stroke-linecap="round">
+      <path d="M36,5V67M9.2,20.5 62.8,51.5M9.2,51.5 62.8,20.5"/></g>
+    <g stroke="#D7EAF6" stroke-width="3.4" stroke-linecap="round">
+      <path d="M36,13.5 28.5,20M36,13.5 43.5,20M36,58.5 28.5,52M36,58.5 43.5,52
+        M16.5,24.8 16.9,34.5M16.5,24.8 25,20.2M55.5,47.2 55.1,37.5M55.5,47.2 47,51.8
+        M16.5,47.2 25,51.8M16.5,47.2 16.9,37.5M55.5,24.8 47,20.2M55.5,24.8 55.1,34.5"/></g>
+    <circle cx="36" cy="36" r="15.6" fill="#FBFDFF"/>
+    <circle cx="36" cy="36" r="15.6" fill="none" stroke="#8FB6D2" stroke-width="2.2"/>`},
+  /* 禮物：緞帶綁好的禮物盒，上面繫一顆氣球（一般的氣球，不是熱氣球）。
+     數字印在盒子正面，所以 ny 要壓到下面七成的位置。
+     三種配色（綠／黃／紅）用 CSS 變數畫，skyRender 照順序發，一題裡三種都會出現。
+     盒子是紅色的時候氣球改成綠色，不然整顆糊成一片紅 */
+  gift:{vb:'0 0 60 94', w:82,
+    tints:[['#9BB893','#8CA884','#7E9A78','#C9564C'],
+           ['#E9C877','#D9B660','#C7A550','#C9564C'],
+           ['#C9564C','#B8483F','#A53F37','#7E9A78']],
+    svg:`<ellipse cx="30" cy="15" rx="11.6" ry="13.4" fill="var(--g4,#C9564C)"/>
+    <path d="M22.6,5.6c3,-2.6 7,-3.2 10,-1.4 -3.4,.4 -6.6,2 -8.6,4.6Z" fill="#FFFFFF" opacity=".4"/>
+    <path d="M27.4,28 30,33 32.6,28Z" fill="var(--g4,#C9564C)"/>
+    <path d="M30,33c3.6,3.4 -3.6,6.6 0,10 3.6,3.4 -3,6 0,9.4" fill="none" stroke="#E3D5BC" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="11" y="53" width="38" height="31" rx="3" fill="var(--g1,#9BB893)"/>
+    <path d="M11,53h38v8H11Z" fill="var(--g2,#8CA884)"/>
+    <path d="M25.6,53h8.8v31h-8.8Z" fill="#E3D5BC"/>
+    <path d="M11,63.6h38v5.4H11Z" fill="#E3D5BC"/>
+    <path d="M30,53c-2.6,-5.4 -8.2,-7.4 -10.6,-4 -2.2,3.2 1.6,5.6 10.6,5.6 9,0 12.8,-2.4 10.6,-5.6 -2.4,-3.4 -8,-1.4 -10.6,4Z" fill="#E3D5BC"/>
+    <circle cx="30" cy="52.6" r="3" fill="#E9B749"/>
+    <path d="M11,84h38v3.6a2.6,2.6 0 0 1 -2.6,2.6H13.6A2.6,2.6 0 0 1 11,87.6Z" fill="var(--g3,#7E9A78)"/>`},
+  /* 馴鹿：側面向右奔跑。
+     身體是三塊同色的形狀疊在一起（屁股、胸、脖子），刻意重疊很多 ——
+     分開畫會在接縫處看到一條邊，就是「身體斷掉」的感覺。
+     遠端的兩條腿先畫、顏色深一點，近端的後畫、淺一點，才有前後。
+     實際顯示只有 115px 寬，所以鹿角要粗（5）、頭要大，細節一律不要 */
+  deer:{vb:'0 0 112 84', w:118, svg:`<g fill="none" stroke="#6E4E31" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M80,17 74.5,3M74.5,3 65,5.5M77.5,10 68.5,11.5M75.5,6 70,.5"/>
+      <path d="M92,16 97.5,3M97.5,3 107,6M94.5,10 103.5,12M96.5,6.5 102,1"/></g>
+    <path d="M45,52 40.5,76l6.5,1.6 5.5,-23Z" fill="#8A6244"/>
+    <path d="M67,50 70.5,74l6.5,-.6 -3,-23Z" fill="#8A6244"/>
+    <path d="M21,43c-5.2,-4.8 -10,-5.6 -14.4,-2.4 .6,5.8 4.6,8.8 11.8,8.8Z" fill="#9A7247"/>
+    <path d="M21,43c-5.2,-4.8 -10,-5.6 -14.4,-2.4 2.8,.6 6,2.4 9.4,5.2Z" fill="#F2E3CC" opacity=".75"/>
+    <ellipse cx="40" cy="47" rx="20" ry="14" fill="#B08356"/>
+    <ellipse cx="62" cy="46" rx="16.5" ry="13.5" fill="#B08356"/>
+    <path d="M64,43 82,28" stroke="#B08356" stroke-width="20" stroke-linecap="round"/>
+    <ellipse cx="87" cy="26" rx="11.5" ry="10.5" fill="#C19463"/>
+    <path d="M95.5,30c5.4,0 9.4,1.8 11.4,5.2 -4.6,2.8 -9.6,3.2 -14.6,1.4Z" fill="#C19463"/>
+    <ellipse cx="105" cy="35.4" rx="4.8" ry="4.2" fill="#C9564C"/>
+    <ellipse cx="102.6" cy="33.6" rx="1.5" ry="1.2" fill="#EE9E95"/>
+    <path d="M79.5,19.5c-1.8,-4.8 -5,-6.8 -8.6,-5.2 -1.4,4.2 1,7.4 6.4,8.8Z" fill="#A5794F"/>
+    <circle cx="90" cy="23" r="2.5" fill="#3A332C"/>
+    <circle cx="90.9" cy="21.9" r=".9" fill="#FBF6E8"/>
+    <path d="M26,40.5c13,-6.5 27,-6.5 40,0 -1.2,10.5 -1.2,17.5 0,21 -13,4.8 -27,4.8 -40,0 1.2,-3.5 1.2,-10.5 0,-21Z" fill="#C9564C"/>
+    <path d="M26,40.5c13,-6.5 27,-6.5 40,0l-.45,4.4c-12.5,-5.4 -26.6,-5.4 -39.1,0Z" fill="#F2E3CC"/>
+    <path d="M25.9,57.4c13.1,5 27.1,5 40.2,0l-.45,4.1c-12.9,4.7 -26.9,4.7 -39.3,0Z" fill="#F2E3CC"/>
+    <g fill="#F2E3CC" opacity=".85"><circle cx="36" cy="51" r="2"/><circle cx="46" cy="53" r="2"/><circle cx="56" cy="51" r="2"/></g>
+    <path d="M30,60 22,79h7.5l7,-18ZM57,59 54,78h7.5l3.5,-18Z" fill="#9A7247"/>
+    <path d="M22,79 19.5,83.6h10.6l.4,-4.6ZM54,78 52,83h10.4l.3,-5Z" fill="#8A6244"/>`,
+    /* 一群馴鹿不要長得一模一樣：照順序綠鈴鐺、黃鈴鐺、紅鈴鐺、什麼都沒戴，四款輪著發。
+       鈴鐺畫成鐘型（圓的看起來像球），項圈是跟脖子垂直的一條，鈴鐺掛在下面那一端 */
+    vary:i=>{
+      const c=[['#7E9A78','#5E7B58'], ['#E9B749','#C08F2E'], ['#C9564C','#A53F37'], null][i%4];
+      if(!c) return '';
+      return `<path d="M65.2,28.6 77.6,43.2" stroke="${c[1]}" stroke-width="4.6" stroke-linecap="round"/>
+        <path d="M78.2,43.8c3.3,0 5.5,2.9 5.7,7.4 0,.98 -.62,1.55 -1.75,1.55h-7.9c-1.13,0 -1.75,-.57 -1.75,-1.55 .2,-4.5 2.45,-7.4 5.7,-7.4Z" fill="${c[0]}"/>
+        <path d="M72.5,51h11.4v2H72.5Z" fill="${c[1]}"/>
+        <circle cx="78.2" cy="54.8" r="1.7" fill="${c[1]}"/>
+        <path d="M75.8,47c.5,-1.5 1.5,-2.4 2.8,-2.6" fill="none" stroke="#FBF6E8" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>`;
+    }}
+};
+/* 背景：顏色漸層＋幾個裝飾。裝飾是絕對定位的小 SVG，不擋點擊（pointer-events:none）*/
+const SKY_BG = {
+  day:{css:'linear-gradient(180deg,#A7CDE9 0%,#C6E1F3 56%,#E4F1F8 100%)', deco:()=>
+    skyCloud('left:-4%;top:14%;width:46%')+skyCloud('right:-6%;top:52%;width:52%;opacity:.42')},
+  dusk:{css:'linear-gradient(180deg,#F2B878 0%,#F6CE94 42%,#FBE3B4 72%,#F5D1A0 100%)', deco:()=>
+    `<svg class="skydeco" style="left:0;bottom:0;width:100%" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true">
+       <path d="M0,70V44c26,-14 52,-6 78,4 26,10 52,2 78,-10 26,-12 52,-6 78,6 22,10 44,12 66,8V70Z" fill="#C98C84" opacity=".5"/>
+       <path d="M0,70V56c30,-10 60,-2 90,6 30,8 60,4 90,-6 30,-10 60,-6 90,4V70Z" fill="#A5736F" opacity=".45"/></svg>
+     <svg class="skydeco" style="left:50%;bottom:8%;width:26%;transform:translateX(-50%)" viewBox="0 0 60 60" aria-hidden="true">
+       <circle cx="30" cy="30" r="22" fill="#FBE0A6" opacity=".75"/></svg>`
+     +skyCloud('left:4%;top:20%;width:40%;opacity:.45;--cf:#FBE6C8')
+     +skyCloud('right:-4%;top:40%;width:44%;opacity:.35;--cf:#F8D8AE')},
+  /* 宇宙：火箭那一關。深紫藍＋星星，右上角木星（帶條紋和大紅斑）、左下角土星（有環）*/
+  space:{css:'radial-gradient(130% 90% at 72% 18%,#3B2E57 0%,#2A2545 42%,#191B33 100%)', deco:()=>
+    skyStars()+
+    `<svg class="skydeco" style="right:4%;top:6%;width:30%" viewBox="0 0 60 60" aria-hidden="true">
+       <defs><clipPath id="jup"><circle cx="30" cy="30" r="23"/></clipPath></defs>
+       <circle cx="30" cy="30" r="23" fill="#D8A878"/>
+       <g clip-path="url(#jup)">
+         <path d="M0,12h60v6H0ZM0,24h60v5H0ZM0,36h60v7H0ZM0,49h60v6H0Z" fill="#B88556" opacity=".75"/>
+         <path d="M0,30h60v4H0Z" fill="#EFCFA6" opacity=".6"/>
+         <ellipse cx="22" cy="39" rx="8" ry="4" fill="#C0584A" opacity=".85"/>
+       </g>
+       <circle cx="30" cy="30" r="23" fill="none" stroke="#F2DCBC" stroke-width="1" opacity=".35"/>
+       <path d="M30,7a23,23 0 0 1 0,46 18,23 0 0 0 0,-46Z" fill="#2A2545" opacity=".28"/></svg>
+     <svg class="skydeco" style="left:2%;bottom:7%;width:34%" viewBox="0 0 72 48" aria-hidden="true">
+       <ellipse cx="36" cy="26" rx="31" ry="8.5" fill="none" stroke="#C9B183" stroke-width="4" opacity=".55" transform="rotate(-16 36 26)"/>
+       <circle cx="36" cy="25" r="14" fill="#E0C48E"/>
+       <path d="M22,21h28M22,28h28" stroke="#C4A268" stroke-width="2.6" opacity=".7"/>
+       <path d="M36,11a14,14 0 0 1 0,28 11,14 0 0 0 0,-28Z" fill="#2A2545" opacity=".25"/>
+       <ellipse cx="36" cy="26" rx="31" ry="8.5" fill="none" stroke="#E6D4A8" stroke-width="1.6" opacity=".8" transform="rotate(-16 36 26)" stroke-dasharray="46 60" stroke-dashoffset="46"/></svg>`},
+  /* 聖誕的夜空：馴鹿那一關。整組「馴鹿拉著聖誕老人」的剪影壓在滿月上。
+     月亮和剪影畫在同一張 svg 裡，位置才對得準；深色壓淺色，縮到手機大小也看得出來。
+     方向統一往右，跟這一關的馴鹿同方向：雪橇在最後面，兩隻鹿在前面拉。
+     放在右上角，小孩才不會想去點背景的那幾隻 */
+  night:{css:'linear-gradient(180deg,#232F4E 0%,#33456A 48%,#4E6287 100%)', deco:()=>
+    skyStars()+
+    `<svg class="skydeco" style="right:2%;top:3%;width:40%" viewBox="0 0 64 64" aria-hidden="true">
+       <circle cx="31" cy="32" r="29" fill="#F7EFD2"/>
+       <g fill="#E6DBB8" opacity=".5"><circle cx="14" cy="46" r="2.6"/><circle cx="48" cy="45" r="1.9"/><circle cx="24" cy="13" r="2.1"/></g>
+       <g fill="#101828" opacity=".9">
+         <path d="M10.6,38c-3.6,0 -5.6,-2.2 -5.6,-6h16c0,3.8 -2,6 -5.6,6Z"/>
+         <path d="M5,32h16v2H5Z"/>
+         <path d="M5,32c0,-3.8 2,-6 5.6,-6h3.2v6Z"/>
+         <path d="M18,38c2.6,0 4.2,-1.6 4.2,-4.2 -1.8,.2 -3,.8 -3.8,1.9Z"/>
+         <circle cx="12" cy="22.6" r="3"/>
+         <path d="M9.2,26.2c0,-2.3 1.5,-3.8 3.6,-3.8 2.1,0 3.4,1.4 3.4,3.4 -2.2,-.45 -4.6,-.3 -7,.4Z"/>
+         <circle cx="9.2" cy="20.6" r="1.5"/>
+         <path d="M15,28c2.2,-.8 3.9,-.2 5.3,1.7 -1.8,1.1 -3.6,1.1 -5.3,0Z"/>
+       </g>
+       <path d="M19.5,29 34,29.2M38.4,28.6 42.2,30.4" fill="none" stroke="#101828" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>
+       <g fill="#101828" opacity=".9">
+         <ellipse cx="28" cy="33" rx="6" ry="3.3"/>
+         <path d="M24.6,35.8 23.6,41M27.4,36.4 26.4,41.6M31.8,35.8 30.8,41M34,34.6 34,40" stroke="#101828" stroke-width="1.6" stroke-linecap="round"/>
+         <path d="M34,31c1.9,-.55 3.3,0 4.2,1.55 -1.45,.9 -2.75,.9 -4.2,0Z"/>
+         <circle cx="35.9" cy="29.4" r="2.5"/>
+         <path d="M34.8,27 32.3,23.4M34.8,27 36.7,23M38.3,27.6 36.4,24.2M38.3,27.6 40.2,24.6" fill="none" stroke="#101828" stroke-width="1.4" stroke-linecap="round"/>
+         <ellipse cx="46" cy="32" rx="6" ry="3.3"/>
+         <path d="M42.6,34.8 41.6,40M45.4,35.4 44.4,40.6M49.8,34.8 48.8,40M52,33.6 52,39" stroke="#101828" stroke-width="1.6" stroke-linecap="round"/>
+         <path d="M52,30c1.9,-.55 3.3,0 4.2,1.55 -1.45,.9 -2.75,.9 -4.2,0Z"/>
+         <circle cx="53.9" cy="28.4" r="2.5"/>
+         <path d="M52.8,26 50.3,22.4M52.8,26 54.7,22M56.3,26.6 54.4,23.2M56.3,26.6 58.2,23.6" fill="none" stroke="#101828" stroke-width="1.4" stroke-linecap="round"/>
+       </g></svg>`},
+  /* 雪花那一關：天空是三關裡最深的藍 —— 白雪花要跳出來，也跟小木屋那關分得開。
+     下面是雪堆、雪人、聖誕樹，上面掛一串燈 */
+  snowday:{css:'linear-gradient(180deg,#4E7CA8 0%,#6E9EC6 46%,#93BDDC 100%)', deco:()=>
+    skyCloud('left:-4%;top:14%;width:40%;opacity:.55')+skyLights()+
+    `<svg class="skydeco" style="left:0;bottom:0;width:100%" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">
+       <path d="M0,64V40c34,-14 62,-8 92,2 30,10 58,8 88,-4 30,-12 62,-10 92,4 10,4 18,6 28,6V64Z" fill="#FFFFFF" opacity=".96"/>
+       <path d="M0,64V52c40,-10 72,-4 108,4 36,8 70,4 108,-6 28,-8 56,-6 84,2V64Z" fill="#E6F1F8"/></svg>`
+     +skyTree('right:5%;bottom:1%;width:17%')+skyTree('right:22%;bottom:3%;width:11%;opacity:.8')+
+    `<svg class="skydeco" style="left:9%;bottom:1%;width:20%" viewBox="0 0 52 62" aria-hidden="true">
+       <ellipse cx="26" cy="49" rx="17" ry="12.5" fill="#FFFFFF"/>
+       <ellipse cx="26" cy="49" rx="17" ry="12.5" fill="none" stroke="#B7D2E4" stroke-width="1.4"/>
+       <ellipse cx="26" cy="30" rx="12.5" ry="10.5" fill="#FFFFFF"/>
+       <ellipse cx="26" cy="30" rx="12.5" ry="10.5" fill="none" stroke="#B7D2E4" stroke-width="1.4"/>
+       <circle cx="26" cy="15" r="9.5" fill="#FFFFFF"/><circle cx="26" cy="15" r="9.5" fill="none" stroke="#B7D2E4" stroke-width="1.4"/>
+       <path d="M14,8.5h24v3H14Z" fill="#C9564C"/><path d="M18,1.5h16v7H18Z" fill="#4A4540"/><path d="M16.6,8h18.8v2.6H16.6Z" fill="#4A4540"/>
+       <circle cx="22.6" cy="14" r="1.5" fill="#3A332C"/><circle cx="29.4" cy="14" r="1.5" fill="#3A332C"/>
+       <path d="M26,16.4 31,18.6 26,20Z" fill="#E09A4E"/>
+       <path d="M17.5,20.6c5.6,3 11.4,3 17,0l.9,4.9c-6,3.2 -12.8,3.2 -18.8,0Z" fill="#C9564C"/>
+       <path d="M30.8,24.8 36.4,25.8 35,36.6 30,34.8Z" fill="#C9564C"/>
+       <path d="M30,34.8 35,36.6 34.6,39.4 29.8,37.6Z" fill="#B8483F"/>
+       <g fill="#3A332C"><circle cx="26" cy="44" r="1.6"/><circle cx="26" cy="51" r="1.6"/></g>
+       <path d="M13.6,28 3,21M38.4,28 49,21" stroke="#9A7247" stroke-width="2.2" stroke-linecap="round"/></svg>`},
+  /* 禮物那一關：小木屋＋花圈＋屋簷燈串＋聖誕樹。
+     天上那串彩球拿掉了 —— 禮物盒本身就有三種顏色，再加一串小彩球會搶走它們 */
+  cabin:{css:'linear-gradient(180deg,#A8C8E2 0%,#C6DEEF 48%,#E2EFF8 100%)', deco:()=>
+    skyCloud('right:-4%;top:8%;width:38%;opacity:.5')+
+    `<svg class="skydeco" style="left:0;bottom:0;width:100%" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">
+       <path d="M0,56V34c40,-12 76,-6 112,4 36,10 70,6 106,-6 28,-8 56,-6 82,2V56Z" fill="#FFFFFF" opacity=".96"/></svg>`
+     +skyTree('left:4%;bottom:2%;width:14%')+skyTree('right:5%;bottom:1%;width:17%')+
+    `<svg class="skydeco" style="left:50%;bottom:1%;width:40%;transform:translateX(-50%)" viewBox="0 0 110 72" aria-hidden="true">
+       <path d="M8,30 55,6 102,30v3H8Z" fill="#C9564C"/><path d="M8,30 55,6 102,30 97,33 55,12 13,33Z" fill="#FFFFFF"/>
+       <rect x="17" y="32" width="76" height="34" rx="2.5" fill="#B08356"/>
+       <path d="M17,38h76M17,46h76M17,54h76" stroke="#9A7247" stroke-width="1.6"/>
+       <g fill="#E9B749"><circle cx="22" cy="33" r="1.7"/><circle cx="34" cy="33" r="1.7"/><circle cx="46" cy="33" r="1.7"/>
+         <circle cx="58" cy="33" r="1.7"/><circle cx="70" cy="33" r="1.7"/><circle cx="82" cy="33" r="1.7"/><circle cx="90" cy="33" r="1.7"/></g>
+       <rect x="47" y="45" width="17" height="21" rx="2" fill="#8A6244"/>
+       <circle cx="55.5" cy="50" r="5" fill="none" stroke="#7E9A78" stroke-width="2.6"/>
+       <circle cx="55.5" cy="55.4" r="1.6" fill="#C9564C"/>
+       <circle cx="60" cy="58" r="1.4" fill="#E9B749"/>
+       <rect x="25" y="40" width="14" height="12" rx="2" fill="#F6DE9A"/>
+       <rect x="72" y="40" width="14" height="12" rx="2" fill="#F6DE9A"/>
+       <path d="M78,6h5v14h-5Z" fill="#9A7247"/><ellipse cx="80.5" cy="5" rx="5" ry="3.4" fill="#FFFFFF" opacity=".85"/></svg>`}
+};
+/* 聖誕燈串：掛在天空最上面，一條線上串幾顆彩色小燈。
+   線是兩段二次貝茲，燈泡的高度直接照曲線公式算出來，才會真的掛在線上。
+   viewBox 的高度要留到 22、兩端要往內縮 ——
+   燈泡只要碰到 viewBox 的邊就會被切掉一角，看起來像缺了一塊 */
+const SKY_LIGHTS=['#C9564C','#E9B749','#7E9A78','#8FACC4','#D08EB0'];
+function skyCordY(x){
+  return x<=50 ? 6+18*(x/50)*(1-x/50)
+               : 6-18*((x-50)/50)*(1-(x-50)/50);
+}
+function skyLights(){
+  let b='';
+  for(let i=0;i<=10;i++){
+    const x=5+i*9, y=skyCordY(x);
+    b+=`<path d="M${x},${y.toFixed(1)}v2.4" stroke="#5E6B54" stroke-width=".9" opacity=".75"/>`
+      +`<circle cx="${x}" cy="${(y+4.8).toFixed(1)}" r="2.4" fill="${SKY_LIGHTS[i%SKY_LIGHTS.length]}"/>`
+      +`<circle cx="${(x-0.8).toFixed(1)}" cy="${(y+3.9).toFixed(1)}" r=".8" fill="#FBF6E8" opacity=".55"/>`;
+  }
+  return `<svg class="skydeco" style="left:0;top:0;width:100%" viewBox="0 0 100 22" aria-hidden="true">
+    <path d="M0,6q25,9 50,0 25,-9 50,0" fill="none" stroke="#5E6B54" stroke-width="1" opacity=".75"/>${b}</svg>`;
+}
+/* 聖誕樹：雪地上那幾棵 */
+function skyTree(style){
+  return `<svg class="skydeco" style="${style}" viewBox="0 0 40 56" aria-hidden="true">
+    <path d="M20,2 32,20H8Z" fill="#5E7B58"/><path d="M20,12 35,34H5Z" fill="#6B8A63"/><path d="M20,24 38,48H2Z" fill="#7E9A78"/>
+    <rect x="17" y="47" width="6" height="8" rx="1.4" fill="#8A6244"/>
+    <g fill="#E9B749"><circle cx="20" cy="9" r="1.6"/><circle cx="14" cy="28" r="1.6"/><circle cx="27" cy="30" r="1.6"/><circle cx="20" cy="40" r="1.6"/><circle cx="10" cy="43" r="1.6"/><circle cx="31" cy="43" r="1.6"/></g>
+    <path d="M20,0.6 21.3,3.4 24.2,3.8 22.1,5.8 22.6,8.7 20,7.3 17.4,8.7 17.9,5.8 15.8,3.8 18.7,3.4Z" fill="#F0CE7C"/></svg>`;
+}
+function skyCloud(style){
+  return `<svg class="skydeco skycloud" style="${style}" viewBox="0 0 120 50" aria-hidden="true">
+    <path d="M22,42c-10,0 -17,-6 -17,-13s7,-13 16,-13c3,-9 11,-15 21,-15 11,0 20,7 23,17 2,-1 4,-1 6,-1 10,0 18,7 18,15s-8,14 -18,14Z"/></svg>`;
+}
+/* 星星：位置寫死才不會每次重畫都在跳。
+   用 CSS 小圓點不用 SVG —— SVG 要填滿整個框就得 preserveAspectRatio="none"，
+   那樣圓會被拉成橢圓，看起來像一堆白蛋 */
+const SKY_STARS=[[8,12,3.4],[19,26,2.2],[31,9,2.8],[44,20,2],[57,11,3.2],[68,30,2.2],[80,16,2.6],
+  [91,28,2],[14,44,2.4],[27,56,2],[39,40,3],[52,62,2.2],[63,48,2.4],[75,58,2.8],[86,44,2],[96,60,2.4],
+  [6,68,2.2],[48,84,2],[22,78,2.6],[70,74,2.2],[88,86,2.4],[35,70,2]];
+function skyStars(){
+  return SKY_STARS.map(([x,y,d])=>
+    `<i class="skystar" style="left:${x}%;top:${y}%;width:${d}px;height:${d}px;opacity:${(0.45+d*0.16).toFixed(2)}"></i>`).join('');
+}
 const SNAKE_LV = [
   {id:'e', icon:'seed', name:'散步', d1:'自己慢慢走', d2:'照順序出題', seq:true, step:true,  ms:0,   min:0,   up:0,  decoys:2, hearts:5, size:9,  rocks:false},
   {id:'m', icon:'flag', name:'快走', d1:'蛇蛇會動喔', d2:'照順序出題', seq:true,  step:false, ms:850, min:850, up:0,  decoys:3, hearts:4, size:11, rocks:false},
@@ -1708,7 +2086,7 @@ const PRAISE = ['答對了！','就是這樣！','完全正確！','你算出來
 /* 字型自己會畫注音，這裡只放「預設讀音不對」的字：字後面那個看不見的
    異體字選擇子（U+E01E0~5）會挑出正確的讀音，E01E0 代表不標注音 */
 const ZY_CHAR_SRC = "什\uDB40\uDDE0,喔\uDB40\uDDE1,囉\uDB40\uDDE2,鑽\uDB40\uDDE1";
-const ZY_WORD_SRC = "一下=一\uDB40\uDDE1下,一來=一\uDB40\uDDE2來,一個=一\uDB40\uDDE1個,一口=一\uDB40\uDDE2口,一句=一\uDB40\uDDE1句,一台=一\uDB40\uDDE2台,一回=一\uDB40\uDDE2回,一大=一\uDB40\uDDE1大,一定=一\uDB40\uDDE1定,一對=一\uDB40\uDDE1對,一張=一\uDB40\uDDE2張,一排=一\uDB40\uDDE2排,一放=一\uDB40\uDDE1放,一朵=一\uDB40\uDDE2朵,一枚=一\uDB40\uDDE2枚,一根=一\uDB40\uDDE2根,一格=一\uDB40\uDDE2格,一條=一\uDB40\uDDE2條,一樣=一\uDB40\uDDE1樣,一次=一\uDB40\uDDE1次,一步=一\uDB40\uDDE1步,一段=一\uDB40\uDDE1段,一起=一\uDB40\uDDE2起,一遍=一\uDB40\uDDE1遍,一邊=一\uDB40\uDDE2邊,一間=一\uDB40\uDDE2間,一關=一\uDB40\uDDE2關,一頁=一\uDB40\uDDE1頁,一頂=一\uDB40\uDDE2頂,一顆=一\uDB40\uDDE2顆,一題=一\uDB40\uDDE2題,一點=一\uDB40\uDDE2點,不一樣=不一\uDB40\uDDE1樣,不像=不\uDB40\uDDE1像,不再=不\uDB40\uDDE1再,不到=不\uDB40\uDDE1到,不受=不\uDB40\uDDE1受,不太=不\uDB40\uDDE1太,不是=不\uDB40\uDDE1是,不會=不\uDB40\uDDE1會,不用=不\uDB40\uDDE1用,不算=不\uDB40\uDDE1算,不要=不\uDB40\uDDE1要,不見=不\uDB40\uDDE1見,不計=不\uDB40\uDDE1計,不過=不\uDB40\uDDE1過,再長=再長\uDB40\uDDE1,吸得到=吸得\uDB40\uDDE1到,地學=地\uDB40\uDDE1學,家長=家長\uDB40\uDDE1,應用=應\uDB40\uDDE1用,找得到=找得\uDB40\uDDE1到,數得出=數\uDB40\uDDE1得\uDB40\uDDE1出,數數看=數\uDB40\uDDE1數\uDB40\uDDE1看,更新=更\uDB40\uDDE1新,看得到=看得\uDB40\uDDE1到,看得見=看得\uDB40\uDDE1見,石頭縫=石頭縫\uDB40\uDDE1,背在=背\uDB40\uDDE1在,變得=變得\uDB40\uDDE1,跑得好=跑得\uDB40\uDDE1好,轉圈=轉\uDB40\uDDE1圈,重新=重\uDB40\uDDE1新,重玩=重\uDB40\uDDE1玩,長大=長\uDB40\uDDE1大,長好多=長\uDB40\uDDE1好多,黑冠=黑冠\uDB40\uDDE1";
+const ZY_WORD_SRC = "一下=一\uDB40\uDDE1下,一來=一\uDB40\uDDE2來,一個=一\uDB40\uDDE1個,一口=一\uDB40\uDDE2口,一句=一\uDB40\uDDE1句,一台=一\uDB40\uDDE2台,一回=一\uDB40\uDDE2回,一大=一\uDB40\uDDE1大,一定=一\uDB40\uDDE1定,一對=一\uDB40\uDDE1對,一張=一\uDB40\uDDE2張,一排=一\uDB40\uDDE2排,一放=一\uDB40\uDDE1放,一朵=一\uDB40\uDDE2朵,一枚=一\uDB40\uDDE2枚,一根=一\uDB40\uDDE2根,一格=一\uDB40\uDDE2格,一條=一\uDB40\uDDE2條,一樣=一\uDB40\uDDE1樣,一次=一\uDB40\uDDE1次,一步=一\uDB40\uDDE1步,一段=一\uDB40\uDDE1段,一起=一\uDB40\uDDE2起,一遍=一\uDB40\uDDE1遍,一邊=一\uDB40\uDDE2邊,一間=一\uDB40\uDDE2間,一關=一\uDB40\uDDE2關,一頁=一\uDB40\uDDE1頁,一頂=一\uDB40\uDDE2頂,一顆=一\uDB40\uDDE2顆,一題=一\uDB40\uDDE2題,一點=一\uDB40\uDDE2點,不一樣=不一\uDB40\uDDE1樣,不像=不\uDB40\uDDE1像,不再=不\uDB40\uDDE1再,不到=不\uDB40\uDDE1到,不受=不\uDB40\uDDE1受,不太=不\uDB40\uDDE1太,不是=不\uDB40\uDDE1是,不會=不\uDB40\uDDE1會,不用=不\uDB40\uDDE1用,不算=不\uDB40\uDDE1算,不要=不\uDB40\uDDE1要,不見=不\uDB40\uDDE1見,不計=不\uDB40\uDDE1計,不過=不\uDB40\uDDE1過,再長=再長\uDB40\uDDE1,吸得到=吸得\uDB40\uDDE1到,吹得=吹得\uDB40\uDDE1,地學=地\uDB40\uDDE1學,家長=家長\uDB40\uDDE1,應用=應\uDB40\uDDE1用,找得到=找得\uDB40\uDDE1到,數得出=數\uDB40\uDDE1得\uDB40\uDDE1出,數數看=數\uDB40\uDDE1數\uDB40\uDDE1看,更新=更\uDB40\uDDE1新,看得到=看得\uDB40\uDDE1到,看得見=看得\uDB40\uDDE1見,石頭縫=石頭縫\uDB40\uDDE1,背在=背\uDB40\uDDE1在,變得=變得\uDB40\uDDE1,跑得=跑得\uDB40\uDDE1,跑得好=跑得\uDB40\uDDE1好,轉圈=轉\uDB40\uDDE1圈,重新=重\uDB40\uDDE1新,重玩=重\uDB40\uDDE1玩,長大=長\uDB40\uDDE1大,長好多=長\uDB40\uDDE1好多,黑冠=黑冠\uDB40\uDDE1,點中=點中\uDB40\uDDE1";
 /* ZY-TABLE-END */
 const ZY_C = {}, ZY_W = {};
 let ZY_WMAX = 0;
@@ -1818,7 +2196,7 @@ function uid(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).sl
 function blankPlayer(name,avatar){
   return { id:uid(), name:name||'挑戰者', avatar:avatar||AVATARS[0], createdAt:Date.now(),
     coins:0, owned:{}, facts:{}, fsplit:1, stages:{}, art:[], pump:[], daily:null, streak:{last:'',count:0},
-    timedBest:0, snakeBest:0, buddy:'', seenTalk:0 };
+    timedBest:0, snakeBest:0, buddy:'', seenTalk:0, notice:0 };
 }
 function defaultState(){
   return { v:2, players:[], activeId:'', settings:{muted:false,input:'type',helped:false,pad:true}, savedAt:0 };
@@ -1927,6 +2305,7 @@ function fixPlayer(src){
   out.timedBest = num(p.timedBest, 999);
   out.snakeBest = num(p.snakeBest, 9999);
   out.seenTalk = p.seenTalk===1 ? 1 : 0;   /* 「貼紙有話跟你說」那個彈窗跳過沒有 */
+  out.notice = num(p.notice, 999);         /* 一次性通知看到第幾號了 */
   out.owned = fixOwned(p.owned);
   const bud = STICKER_OLD[p.buddy] || p.buddy;      /* 舊編號的夥伴也跟著搬家 */
   out.buddy = (STICKER_IDS.has(bud) && out.owned[bud]) ? bud : '';
@@ -2123,12 +2502,16 @@ const TIERS = [
   {id:'e', name:'初級任務', icon:'seed', bonus:1, short:'玩 🔰 遊戲',
    desc:'🔰 的三個遊戲各玩一次'},
   {id:'h', name:'超級任務', icon:'fire', bonus:2, short:'挑戰難的',
-   desc:'後面三個遊戲各玩一次'}
+   desc:'下面這三個遊戲各玩一次'}
 ];
 const TIER_BY = {}; TIERS.forEach(T=>{ TIER_BY[T.id]=T; });
 const TIER_QUESTS = {
   e:[{type:'review', target:1}, {type:'learn', target:1}, {type:'hunt', target:1}],
-  h:[{type:'pair', target:1}, {type:'snake', target:2}, {type:'stage', target:1}]
+  /* 超級任務不放「乘法實戰家」：實戰家過關當下就自動入帳 1 枚，
+     再放進攤子等於同一件事算兩次，而且小孩會跑去攤子找領取按鈕。
+     空出來的那一格給 Catch me! —— 本來它玩再久都拿不到任何金幣。
+     首頁氣球的順序也跟著對上了：1-3 是初級任務、4-6 是超級任務、7 實戰家自己一顆 */
+  h:[{type:'pair', target:1}, {type:'snake', target:2}, {type:'sky', target:1}]
 };
 /* 今天還能拿幾枚金幣：六個任務＋兩個全完成獎勵＋實戰家＋比快挑戰 */
 /* 攤子 9 ＋ 乘法實戰家 3 ＋ 比快挑戰 1 ＋ 補氣站 1。
@@ -2137,7 +2520,7 @@ const COIN_MAX_DAY = TIERS.reduce((t,T)=>t+TIER_QUESTS[T.id].length+T.bonus,0) +
 function makeQuests(date, tier){
   return (TIER_QUESTS[tier]||TIER_QUESTS.e).map(q=>Object.assign({},q));
 }
-const QUEST_ICON = {correct:'check', rounds:'book', table:'target', combo:'fire', timed:'clock', perfect:'hundred', mix:'dice', master:'star', review:'flip', stage:'map', hunt:'find', snake:'snake', learn:'array', pair:'pair'};
+const QUEST_ICON = {correct:'check', rounds:'book', table:'target', combo:'fire', timed:'clock', perfect:'hundred', mix:'dice', master:'star', review:'flip', stage:'map', hunt:'find', snake:'snake', learn:'array', pair:'pair', sky:'lantern'};
 /* 任務一定要寫清楚「玩哪一個遊戲」，小孩才知道要去按哪一顆氣球 */
 function questText(q){
   switch(q.type){
@@ -2153,13 +2536,14 @@ function questText(q){
     case 'hunt':    return `玩「尋寶遊戲」，完成 ${q.target} 張畫`;
     case 'snake':   return `玩「彩虹貪食蛇」，吃出 ${q.target} 條彩虹`;
     case 'pair':    return `玩「配對消消樂」${q.target} 回`;
+    case 'sky':     return `玩「Catch me!」${q.target} 回`;
     case 'learn':   return '玩「這是幾乘幾？」過關';
     default:        return '任何遊戲，一回全部答對';
   }
 }
 function blankP(){ return {correct:0, rounds:0, maxCombo:0, timedBest:0, tables:{}, perfect:0,
   mix:0, mastered:0, reviews:0, revk:{}, stagesCleared:0, stageCoins:0, timedCoins:0, hunts:0,
-  snakes:0, rainbows:0, learns:0, pairs:0, pumpCoins:0, pumps:0}; }
+  snakes:0, rainbows:0, learns:0, pairs:0, skies:0, pumpCoins:0, pumps:0}; }
 function blankTier(date,id){ return {quests:makeQuests(date,id), claimed:[false,false,false], bonus:false, notified:[false,false,false]}; }
 function ensureDaily(){
   const m = me();
@@ -2194,6 +2578,7 @@ function progressOf(q){
     case 'snake':   return p.rainbows;
     case 'learn':   return p.learns;
     case 'pair':    return p.pairs;
+    case 'sky':     return p.skies;
     case 'mix':     return p.mix;
     case 'master':  return p.mastered;
     default:        return p.perfect;
@@ -2419,6 +2804,16 @@ function showModal(html){
   const b=m.querySelector('[data-focus]') || m.querySelector('button'); if(b) b.focus();
 }
 function closeModal(){ const m=document.getElementById('modal'); if(m) m.remove(); }
+/* 同一頁裡的跳轉。不用 #錨點 —— 這個站是單頁切換，改網址的 hash 會跟返回鍵打架。
+   頂欄是 sticky 的，所以要往上多留一個頂欄的高度，不然標題會卡在它底下 */
+function abJump(id){
+  const el=document.getElementById(id); if(!el) return;
+  const bar=document.querySelector('.topbar');
+  const off=(bar?bar.getBoundingClientRect().height:0)+12;
+  const y=el.getBoundingClientRect().top + window.scrollY - off;
+  window.scrollTo(0, Math.max(0, Math.round(y)));
+  sfx.tap();
+}
 
 /* ---------- 手繪零件：熱氣球、三角旗、攤販、筆記本、小熊 ---------- */
 /* 球身上半部用貝茲近似正圓，下半部收成短頸，加裙帶、網索、小藤籃 */
@@ -2558,6 +2953,12 @@ const ICON={
   lock:`<path d="M7.4,10.4V7.8a4.6,4.6 0 0 1 9.2,0v2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="4.4" y="10" width="15.2" height="10.8" rx="3" fill="currentColor"/><circle cx="12" cy="14.6" r="1.7" fill="var(--ic2)"/><rect x="11.1" y="15" width="1.8" height="3.4" rx=".9" fill="var(--ic2)"/>`,
   gear:`<path d="M10.2,2.6h3.6l.4,2.5 2,1.15 2.3,-1 1.8,3.1 -1.9,1.65v2.3l1.9,1.65 -1.8,3.1 -2.3,-1 -2,1.15 -.4,2.5h-3.6l-.4,-2.5 -2,-1.15 -2.3,1 -1.8,-3.1 1.9,-1.65v-2.3L3.7,8.35 5.5,5.25l2.3,1 2,-1.15Z" fill="currentColor"/><circle cx="12" cy="12" r="3.4" fill="var(--ic2)"/>`,
   /* 初學者記號：左黃右綠的雙葉盾牌，代表「簡單、先玩這個」*/
+  lantern:`<rect x="7.6" y="3.4" width="8.8" height="2.6" rx="1.3" fill="var(--ic2)"/><path d="M8.2,6h7.6l1.5,9.4a1.7,1.7 0 0 1 -1.7,2H8.4a1.7,1.7 0 0 1 -1.7,-2Z" fill="currentColor"/><path d="M9.6,8h4.8l.9,5.6H8.7Z" fill="var(--ic2)" opacity=".45"/><path d="M12,18.2c1,1 1.5,2.2 1.4,3.6 -.9,-.7 -1.9,-.7 -2.8,0 -.1,-1.4 .4,-2.6 1.4,-3.6Z" fill="var(--ic2)"/>`,
+  kite:`<path d="M12,1.8 19.4,9.6 12,18.4 4.6,9.6Z" fill="currentColor"/><path d="M12,1.8V18.4M4.6,9.6H19.4" stroke="var(--ic2)" stroke-width="1.1" opacity=".75"/><path d="M12,18.4c-1.7,1.1 -1.7,2.5 0,3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10.2" cy="20.2" r="1.1" fill="var(--ic2)"/>`,
+  rocket:`<path d="M12,1.6c2.7,2.4 4.2,5.8 4.2,9.6 0,2.4 -.6,4.6 -1.8,6.5H9.6C8.4,15.8 7.8,13.6 7.8,11.2 7.8,7.4 9.3,4 12,1.6Z" fill="currentColor"/><circle cx="12" cy="9" r="2.1" fill="var(--ic2)"/><path d="M9.6,13.2 6,17.2l.3,2.6 3.3,-2.2ZM14.4,13.2 18,17.2l-.3,2.6 -3.3,-2.2Z" fill="var(--ic2)"/><path d="M12,18.4c1.1,1.2 1.6,2.6 1.5,4.2 -1,-.8 -2,-.8 -3,0 -.1,-1.6 .4,-3 1.5,-4.2Z" fill="var(--ic2)"/>`,
+  snow:`<g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12,2.4V21.6M3.7,7.2 20.3,16.8M3.7,16.8 20.3,7.2"/></g><g stroke="var(--ic2)" stroke-width="1.5" stroke-linecap="round"><path d="M12,5.6 9.4,7.8M12,5.6 14.6,7.8M12,18.4 9.4,16.2M12,18.4 14.6,16.2M6.3,9 6.5,12M6.3,9 9.2,7.6M17.7,15 17.5,12M17.7,15 14.8,16.4M6.3,15 9.2,16.4M6.3,15 6.5,12M17.7,9 14.8,7.6M17.7,9 17.5,12"/></g>`,
+  gift:`<rect x="3.4" y="9.6" width="17.2" height="12.2" rx="2" fill="currentColor"/><path d="M2.6,6.4h18.8a1.1,1.1 0 0 1 1.1,1.1v2.1a1.1,1.1 0 0 1 -1.1,1.1H2.6a1.1,1.1 0 0 1 -1.1,-1.1V7.5A1.1,1.1 0 0 1 2.6,6.4Z" fill="var(--ic2)"/><path d="M10.6,6.4h2.8v15.4h-2.8Z" fill="var(--ic2)"/><path d="M12,6.4C10.4,3 7.2,1.8 5.9,3.6 4.7,5.3 6.8,7 12,7c5.2,0 7.3,-1.7 6.1,-3.4 -1.3,-1.8 -4.5,-.6 -6.1,2.8Z" fill="var(--ic2)"/>`,
+  deer:`<path d="M15.4,5.6 13,1.2l3.6,1.8 1.6,-2.8 1.4,3.6 3.2,-1.2 -2.6,3.4Z" fill="currentColor"/><ellipse cx="9.6" cy="14.4" rx="7.4" ry="4.8" fill="currentColor"/><circle cx="17.2" cy="8.2" r="4.1" fill="var(--ic2)"/><circle cx="21.1" cy="10.4" r="1.8" fill="currentColor"/><path d="M5.2,18.4 4,22.6M9,18.8 8.4,23M13,18.2 12.6,22.6M16.2,16.6 16.8,21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M2.4,12.6 .6,11.4l.6,1.6 -1,.8 2.6,.4Z" fill="currentColor"/>`,
   rookie:`<path d="M12,1.6 1.8,20.8Q7,18.4 12,17.9Z" fill="#F4CE72"/><path d="M12,1.6 22.2,20.8Q17,18.4 12,17.9Z" fill="#7FBE6C"/><path d="M12,1.6 22.2,20.8Q12,17.8 1.8,20.8Z" fill="none" stroke="#5E6B54" stroke-opacity=".32" stroke-width="1.1" stroke-linejoin="round"/>`
 };
 /* ---------- 手繪素材庫：貼紙、數數物件、尋寶場景道具共用 ---------- */
@@ -3005,6 +3406,8 @@ const MODES = [
     sub:()=>'答案一樣的配成一對'},
   {act:'snakePick', grp:'hard', name:'彩虹貪食蛇',   ic:'snake', shape:'gore',  pat:'',
     sub:m=>`吃到對的蘋果就變長${m.snakeBest?`　最長 ${m.snakeBest}`:''}`},
+  {act:'skyPick',   grp:'hard', name:'Catch me!',   ic:'lantern', shape:'band', pat:'pat-dot',
+    sub:()=>'點中會動的那個答案'},
   {act:'stages',    grp:'hard', name:'乘法實戰家',   ic:'steps', shape:'solid', pat:'pat-zig',
     sub:m=>{
       /* 金幣不要只躲在說明裡，直接寫在氣球上；一行放不下，有金幣時就先講金幣 */
@@ -3043,8 +3446,11 @@ function pumpBalloonHTML(m){
       <span class="env">${balloon({shape:'solid', glyph:'pump', deflate:true, lie:true})}<span class="tag pump">請幫我補氣 ${n} 題！</span></span>
       <span class="sub">${pumpCoinLeft()?`之前不熟的題目　${ic('coin')} 練完就有 1 枚`:'之前不熟的題目，再想一次'}</span></button>`;
 }
+/* 七顆氣球在兩欄和三欄下都剛好多出一顆（7%2=1、7%3=1），
+   多出來的那顆自己佔一整排並置中，不要孤零零黏在左邊。
+   以後如果變成八顆，這一行要重想 */
 function balloonsHTML(m){
-  return MODES.map((x,i)=>`<button class="bal" data-act="${x.act}"
+  return MODES.map((x,i)=>`<button class="bal ${(MODES.length%2===1 && i===MODES.length-1)?'solo':''}" data-act="${x.act}"
       style="${cvar(balColor(i))};--d:${(i*0.43).toFixed(2)}s;--t:${(4.6+(i%3)*0.8).toFixed(1)}s">
       <span class="env">${balloon({shape:x.shape,pat:x.pat,glyph:x.ic})}<span class="tag ${x.grp}">${x.grp==='easy'?ic('rookie'):''}${x.name}</span></span>
       <span class="sub">${x.sub(m)}</span></button>`).join('');
@@ -3080,6 +3486,16 @@ const HELP = {
     '慢慢想，想起來再按。',
     '同一題隔天再答對一次，就補好了。',
     '練完就有 1 枚金幣。']},
+  skyPick:{t:'怎麼玩？', li:[
+    '答案會在畫面上動來動去。',
+    '點中對的那一個就換下一題。',
+    '點錯沒關係，它還會再過來一次。',
+    '左邊那個最慢，右邊那個最快。']},
+  sky:{t:'怎麼玩？', li:[
+    '先算出答案是多少。',
+    '在畫面上找到它，點一下。',
+    '點錯沒關係，它還會再過來一次。',
+    '按「挑戰！換個問法」，題目和答案會對調。']},
   play:{t:'怎麼按？', li:[
     '打數字，再按「確定」。',
     '答完會唸一次口訣。',
@@ -3439,6 +3855,8 @@ const VIEWS = {
       <div class="gdock"><button class="gbtn" data-act="book" aria-label="我的轉蛋機">${gachaSVG()}<b>我的轉蛋機</b></button></div>
       <div class="sdock"><div class="sdrow">${stalls}</div></div>`;
     riseHome();   /* 同一拍就掛上去，不然會先閃一下完整的畫面 */
+    /* 等進場動畫跑完再跳，不然通知會蓋在氣球升起來的過程上 */
+    setTimeout(showNotice, reduceMotion?60:900);
   },
 
   players(){
@@ -3476,7 +3894,10 @@ const VIEWS = {
     const ig = `<a href="https://www.instagram.com/slowlywithlili/" target="_blank" rel="noopener noreferrer">「利利寫生活」</a>`;
     view.innerHTML=`
       <div class="backrow"><button class="iconbtn" data-act="home" aria-label="返回">${ic('back')}</button><h2>給大人的說明</h2></div>
-      <section class="card about">
+      <nav class="abindex" aria-label="這一頁的內容">${AB_INDEX
+        .filter(([id])=>id!=='whatsnew' || CHANGELOG.length)
+        .map(([id,t])=>`<button class="abchip" data-act="abjump" data-arg="${id}">${t}</button>`).join('')}</nav>
+      <section class="card about" id="ab-tips">
         <h3>遊玩重點提醒</h3>
         <ul>
           <li>本遊戲免費、無廣告、免註冊。</li>
@@ -3485,7 +3906,7 @@ const VIEWS = {
           <li>遊戲紀錄的保存方式，請看下方的<b>「遊戲紀錄存在哪裡？」</b></li>
         </ul>
       </section>
-      <section class="card about">
+      <section class="card about" id="ab-home">
         <h3>把遊戲加到主畫面</h3>
         <p>建議第一次玩之前，就先把遊戲加到主畫面，之後都從主畫面的圖示進入。</p>
         <p>在 iPhone／iPad 上，Safari 和主畫面圖示的紀錄是分開存的，固定從同一個地方進入，紀錄才不會分散在兩邊。</p>
@@ -3508,19 +3929,19 @@ const VIEWS = {
         <p class="tip">※ 如果已經在 Safari 玩過一段時間才加到主畫面，原本的紀錄不一定會帶過去。</p>
         <p class="tip"><b>※ 加到主畫面不是備份，還是無法保證紀錄不會遺失。</b></p>
       </section>
-      <section class="card about">
+      <section class="card about" id="ab-save">
         <h3>遊戲紀錄存在哪裡？</h3>
         <p>遊戲紀錄只儲存在目前裝置的瀏覽器裡，不會上傳到網路。</p>
         <p>換裝置、換瀏覽器、清除瀏覽資料、用無痕模式玩，紀錄都可能消失。</p>
         <p>iPhone／iPad 用 Safari 玩的話，很久沒打開遊戲（大約 7 天以上），紀錄可能會被 Safari 自動清除。從主畫面圖示玩就比較不受影響。</p>
       </section>
-      <section class="card about">
-        <h3>關於乘乘熱氣球</h3>
+      <section class="card about" id="ab-author">
+        <h3>認識作者</h3>
         <p>嗨，我是<a href="https://www.instagram.com/slowlywithlili/" target="_blank" rel="noopener noreferrer">利利</a>，這個遊戲是做給我女兒的。<span class="abal" style="--c1:#D4EEED;--c2:#A8DCDD;--c3:#46959B;--c0:var(--surface)">${balloon({pat:'pat-band',mini:true})}</span></p>
         <p>我在遊戲裡加了很多鼓勵和正向回饋，想陪她度過枯燥的背誦過程。</p>
         <p>現在女兒不再排斥乘法了，所以我想把這個遊戲分享出來，希望也能幫助其他孩子更輕鬆地學習！</p>
       </section>
-      <section class="card about">
+      <section class="card about" id="ab-help">
         <h3>遇到問題</h3>
         <p>遇到 BUG，可以先試試看：</p>
         <ol>
@@ -3531,7 +3952,7 @@ const VIEWS = {
         <p class="tip">（修改最終決定權：我女兒 ${ic('smile')}）</p>
       </section>
       ${CHANGELOG.length?`<section class="card about" id="whatsnew">
-        <h3>最近更新</h3>
+        <h3>更新紀錄</h3>
         ${CHANGELOG.slice(0,CHANGELOG_MAX).map(c=>
           `<p class="updday">${c.d}</p><ul>${c.li.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}
       </section>`:''}
@@ -3626,6 +4047,39 @@ const VIEWS = {
                         :`每找完一張畫就會收進來，最多收 ${MAX_ART} 張。點一張看大圖。`)+`<div class="ggrid">${cells}</div>`
         : helper(`把一張畫裡的 9 個答案都找出來，就會收進畫廊。`)+
           `<div style="margin-top:18px;text-align:center"><button class="btn sun big" data-act="huntPick">去尋寶遊戲</button></div>`}`;
+  },
+
+  skyPick(){
+    const set=skySet(), lv=skyLv();
+    const sets=SKY_SETS.map(x=>`<button class="btn ${x.id===set.id?'sun':''}" data-act="skyset" data-arg="${x.id}"
+      aria-pressed="${x.id===set.id}">${x.name}</button>`).join('');
+    const lvs=set.lv.map(l=>`<button class="snlv ${l.id} ${l.id===lv.id?'on':''}" data-act="skylv" data-arg="${l.id}" aria-pressed="${l.id===lv.id}">
+      <b>${ic(l.icon)}<span>${l.name}</span></b>
+      <span>${l.d1}</span><span>${l.d2}</span></button>`).join('');
+    const btns=[2,3,4,5,6,7,8,9].map(t=>
+      `<button class="pickbtn" data-act="skystart" data-arg="${t}"><span class="n">${t}</span><span class="lbl">${t} 的乘法</span>${masteryDots(t)}</button>`).join('');
+    view.innerHTML=`
+      <div class="backrow"><button class="iconbtn" data-act="home" aria-label="返回">${ic('back')}</button><h2>Catch me!</h2></div>
+      ${helper('答案會在畫面上動來動去，點中對的那一個。先從最慢的開始，熟了再往上挑戰。')}
+      <div class="skysets">${sets}</div>
+      <div class="snlvs three">${lvs}</div>
+      <div class="picks">${btns}
+        <button class="pickbtn mixbtn" data-act="skystart" data-arg="mix">${ic('dice')} 綜合挑戰 <small>各種乘法都會出現</small></button>
+      </div>`;
+  },
+
+  sky(){
+    view.innerHTML=`
+      <div class="playbar">
+        <button class="iconbtn" data-act="quit" aria-label="離開">${ic('close')}</button>
+        <span class="qnum" id="skynum"></span>
+      </div>
+      <div class="skytop">
+        <div class="hask" id="skyq" aria-live="polite"></div>
+        <button class="btn small twoline" data-act="skyflip"><b>挑戰！</b><small>換個問法</small></button>
+      </div>
+      <p class="skynote" id="skynote" aria-live="polite"></p>
+      <div class="sky" id="sky"></div>`;
   },
 
   snakePick(){
@@ -3806,7 +4260,7 @@ const VIEWS = {
 
   result(){
     const r=game.result;
-    const bigIc = r.pump?'pump' : r.snake?'snake' : r.hunt?'find' : r.learn?'array' : r.pair?'pair' : r.timed?'clock' : 'steps';
+    const bigIc = r.pump?'pump' : r.snake?'snake' : r.hunt?'find' : r.learn?'array' : r.pair?'pair' : r.timed?'clock' : r.sky?(r.ic||'lantern') : 'steps';
     const artHd = r.hunt && r.art ? `<div class="art artwrap">${artHTML(r.art,{full:true})}</div>` : '';
     const title = r.snake ? (r.win?'兩條彩虹，過關！':r.rainbows>=1?`吃出 ${r.rainbows} 條彩虹！`:'蛇蛇再長一點就有彩虹了！')
       : r.hunt ? (r.score===r.total?'九個答案全都一次找到！':'九個答案都找到了！')
@@ -3857,7 +4311,7 @@ const VIEWS = {
           ${nextN?`<button class="btn sun big" data-act="stage" data-arg="${nextN}">下一關 ${ic('play')}</button>`:''}
           ${claimable?`<button class="btn ${nextN?'':'sun big'}" data-act="home">去拿金幣</button>`:''}
           ${r.pump && !r.left ? '' : `<button class="btn ${(claimable||nextN)?'':'sun big'}" data-act="again">再玩一次</button>`}
-          ${backBtn(r.timed?'timed':r.stage?'stage':r.snake?'snake':r.pair?'pair':r.hunt?'hunt':'')}
+          ${backBtn(r.timed?'timed':r.stage?'stage':r.snake?'snake':r.pair?'pair':r.hunt?'hunt':r.sky?'sky':'')}
           <button class="btn" data-act="home">回首頁</button>
         </div>
       </section>`;
@@ -4073,7 +4527,10 @@ function startTimed(){
   },1000);
 }
 function endGame(){
-  if(game){ clearInterval(game.timer); clearTimeout(game.t); clearTimeout(game.badT); }
+  if(game){
+    clearInterval(game.timer); clearTimeout(game.t); clearTimeout(game.badT); clearTimeout(game.t2);
+    if(game.raf) cancelAnimationFrame(game.raf);   /* Catch me! 是用 rAF 在跑的 */
+  }
   game=null;
 }
 function updateTimeBar(){
@@ -4232,10 +4689,10 @@ function finishTimed(){
   save(); checkQuests();
   go('result');
 }
-function inGame(){ return (currentView==='play'||currentView==='hunt'||currentView==='snake'||currentView==='learn'||currentView==='pair') && !!game && !game.result; }
+function inGame(){ return (currentView==='play'||currentView==='hunt'||currentView==='snake'||currentView==='learn'||currentView==='pair'||currentView==='sky') && !!game && !game.result; }
 /* 每個遊戲離開時，除了回首頁，都要能退回它自己的挑選畫面 */
-const BACK_VIEW = {stage:'stages', timed:'stages', snake:'snakePick', pair:'pairPick', hunt:'pick', review:'pick'};
-const BACK_NAME = {stage:'回關卡', timed:'回關卡', snake:'回選難度', pair:'回選難度', hunt:'回選乘法表', review:'回選乘法表'};
+const BACK_VIEW = {stage:'stages', timed:'stages', snake:'snakePick', pair:'pairPick', hunt:'pick', review:'pick', sky:'skyPick'};
+const BACK_NAME = {stage:'回關卡', timed:'回關卡', snake:'回選難度', pair:'回選難度', hunt:'回選乘法表', review:'回選乘法表', sky:'回選難度'};
 function backBtn(mode, cls){
   const v=BACK_VIEW[mode];
   return v ? `<button class="btn ${cls||''}" data-act="goBack" data-arg="${mode}">${BACK_NAME[mode]}</button>` : '';
@@ -4419,6 +4876,27 @@ function draw(){
    三、在這裡講，他已經站在貼紙前面，按完「好！」馬上就能點一張來看，
        通知和動作之間沒有距離。
    順序上要讓開：剛轉到新分類的報喜（showUnlocked）比這個重要，有它就這次不講 */
+/* ---------- 一次性通知 ----------
+   每個玩家只跳一次。存的是「看過第幾號通知」而不是「看過新關卡了沒」——
+   以後要再公告什麼，把 id 加一就好，不用每次再多一個存檔欄位。
+   不講關卡的名字：「Catch me!」六歲讀不出來，直接講玩法他才對得上那顆氣球。
+   也不寫「飛」—— 六關裡雪花是落下來的、馴鹿是用跑的 */
+const NOTICE = { id:1, html:()=>`<h3>${ic('lantern')} 多了一個新遊戲！</h3>
+  <p>答案會自己動來動去。</p>
+  <p>看到對的那一個，就點它一下。</p>
+  <p>點錯沒關係，它還會再過來。</p>
+  <div class="row"><button class="btn sun big" data-focus data-act="skyPick">去看看</button>
+    <button class="btn big" data-act="closeModal">等一下再玩</button></div>` };
+function showNotice(){
+  /* 訪客沒有存檔，不擋的話每次進來都會跳 */
+  if(GUEST || currentView!=='home') return;
+  const m=me();
+  if(!m || m.notice>=NOTICE.id) return;
+  if(document.getElementById('modal')) return;
+  m.notice=NOTICE.id; save();          /* 先記起來再跳，中途離開也不會再跳一次 */
+  showModal(NOTICE.html());
+  sfx.tap();
+}
 function sayHiSticker(){
   if(GUEST || currentView!=='book') return;
   const m=me();
@@ -4464,6 +4942,249 @@ function showReveal(s,isNew){
       ${(got && !GUEST)?`<button class="btn ${me().avatar==='s:'+s.id?'':'blue'}" data-act="setava" data-arg="${s.id}" ${me().avatar==='s:'+s.id?'disabled':''}>${me().avatar==='s:'+s.id?'現在的頭像':'當我的頭像'}</button>`:''}
       <button class="btn sun" data-act="closeBook">${isNew?'放進收藏':'好'}</button></div>`);
   if(isNew){ sfx.reveal(); setTimeout(()=>burstAt(document.querySelector('.reveal'), s.rar==='s'?60:30),200); }
+}
+/* ---------- Catch me! ---------- */
+/* 版面：答案等距排在一條環狀軌道上，從一邊進來、從另一邊出去。
+   等距是刻意的 —— 任何時候每一個答案都在畫面上，小孩不會遇到
+   「我想點的那個剛好飛走了，要等一圈」。而且題目一出現，正解一定在正中間。
+   位置是 JS 每一幀算出來的，不是 CSS 動畫：這樣才能在任何一幀知道東西在哪裡，
+   點中的時候也才算得出它當下的位置，接著讓全部一起飛走。*/
+let skySetId='tw', skyLvId='e';
+function skySet(){ return SKY_SET_BY[skySetId] || SKY_SETS[0]; }
+function skyLv(){ const L=skySet().lv; return L.find(l=>l.id===skyLvId) || L[0]; }
+function skyKind(lv){ return SKY_ART[lv.kind] || SKY_ART.lantern; }
+/* 出題：選了乘法表就在那一張裡挑，綜合挑戰照熟練度加權（跟貪食蛇一樣）*/
+function skyQuestion(){
+  const t=game.table;
+  if(t){ let b; do{ b=1+rnd(9); } while(game.cur && b===game.cur.b); return {a:t, b}; }
+  const pairs=[]; for(let a=2;a<=9;a++) for(let b=2;b<=9;b++) pairs.push({a,b,w:weightOf(a,b)});
+  let sum=pairs.reduce((s,q)=>s+q.w,0), r=Math.random()*sum;
+  const q=pairs.find(q=>(r-=q.w)<=0)||pairs[0];
+  return {a:q.a, b:q.b};
+}
+/* 兩種問法：
+   num＝題目是算式、天上飛的是數字（預設）
+   exp＝題目是數字、天上飛的是算式。
+   exp 的假算式一定要「乘出來不等於正解」，不然 3×4 和 2×6 會同時都對 */
+function skyOpts(a,b,n,dir){
+  const ans=a*b;
+  if(dir==='exp'){
+    /* 假算式要「乘出來接近正解」才有鑑別度：隨便給 1×3 來陪 24，等於不用算就知道 */
+    const pool=[];
+    for(let x=1;x<=9;x++) for(let y=1;y<=9;y++){
+      const v=x*y;
+      if(v!==ans) pool.push({x,y,v,d:Math.abs(v-ans)});
+    }
+    pool.sort((p,q)=>p.d-q.d || Math.random()-0.5);
+    const out=[{t:`${a}×${b}`, ok:true}], used=new Set([ans]);
+    for(const c of shuffle(pool.slice(0, Math.max(10,(n-1)*5)))){
+      if(out.length>=n) break;
+      if(used.has(c.v)) continue;            /* 兩個假算式也不要乘出同一個數 */
+      used.add(c.v); out.push({t:`${c.x}×${c.y}`, ok:false});
+    }
+    return shuffle(out);
+  }
+  return shuffle([{t:String(ans), ok:true}]
+    .concat(snakeDecoys(ans,a,b,n-1).map(v=>({t:String(v), ok:false}))));
+}
+/* 幾條航道、照什麼順序發。要讓「環上每一對相鄰的」都離得夠遠：
+   偶數個 → 左右兩區交錯發（下一個一定跨到對面），最近的一對也有 32%；
+   奇數個 → 等距航道照星形跳 m 條（m 跟張數互質、盡量接近一半），最近的一對 36%。
+   直接照 1,2,3… 發的話，六個就只剩 14% —— 畫面上會疊成一團 */
+function skyLanes(n){
+  const out=[];
+  if(n<=1) return [50];
+  if(n%2===0){
+    const k=n/2, step=k>1 ? 20/(k-1) : 0;
+    for(let j=0;j<k;j++){ out.push(14+j*step); out.push(66+j*step); }
+    return out;
+  }
+  const lanes=[]; for(let q=0;q<n;q++) lanes.push(14+q*(72/(n-1)));
+  const gcd=(x,y)=>y?gcd(y,x%y):x;
+  let m=1; for(let v=Math.floor(n/2); v>=1; v--){ if(gcd(v,n)===1){ m=v; break; } }
+  for(let j=0;j<n;j++) out.push(lanes[(j*m)%n]);
+  return out;
+}
+function startSky(table, lvId, setId){
+  endGame();
+  if(SKY_SET_BY[setId]) skySetId=setId;
+  if(skySet().lv.some(l=>l.id===lvId)) skyLvId=lvId;
+  const lv=skyLv();
+  lastSetup={mode:'sky', table, lv:lv.id, set:skySetId};
+  game={mode:'sky', table:(table==='mix'?0:+table), lv, set:skySetId, dir:(game&&game.dir)||'num',
+    /* 減速不是關掉：這個遊戲的玩法就是「會動的東西」，停下來就沒得玩了 */
+    sec:lv.sec*(reduceMotion?1.8:1), t:0, raf:0, last:0, paused:false,
+    total:SKY_Q, pos:0, firstCorrect:0, combo:0, maxCombo:0, tried:false, missed:false,
+    items:[], cur:null, locked:false};
+  go('sky');
+  skyNextQ();
+}
+function skyNextQ(){
+  const g=game; if(!g||g.mode!=='sky') return;
+  if(g.pos>=g.total) return finishSky();
+  g.pos++;
+  g.cur=skyQuestion();
+  g.tried=false; g.locked=false; g.missed=false;
+  const opts=skyOpts(g.cur.a, g.cur.b, g.lv.opts, g.dir);
+  /* 相位（起跑位置）等距分配，但**正解一定排在正中間**：
+     題目一出現，要找的那個就在畫面中央，小孩不用先等它飛進來 */
+  const k=Math.max(0, opts.findIndex(o=>o.ok));
+  g.items=opts.map((o,i)=>({t:o.t, ok:o.ok, o:(((i-k)/opts.length)+0.5+1)%1, lane:50, gone:false}));
+  /* 另一軸的位置（上下飛就是左右、左右飛就是上下）：
+     相鄰的兩個一定要錯開，不然疊成一條線看起來像同一個東西。
+     「頭尾」其實也是相鄰的（會繞回去），所以要當成一個環來看。
+     旋轉和鏡射不會改變任何一對相鄰的距離，所以可以放心隨機，每題看起來才不一樣 */
+  const seq=skyLanes(g.items.length), rot=rnd(seq.length), flip=rnd(2);
+  const order=g.items.map((it,i)=>i).sort((i,j)=>g.items[i].o-g.items[j].o);
+  order.forEach((i,j)=>{
+    const x=seq[(j+rot)%seq.length];
+    g.items[i].lane=Math.round(flip ? 100-x : x);
+  });
+  g.t=0;
+  skyRender();
+  skyAsk();
+  skyNote('');
+  skyRun();
+}
+function skyAsk(){
+  const g=game, el=$('#skyq'); if(!g||!el) return;
+  const {a,b}=g.cur;
+  el.innerHTML = g.dir==='exp'
+    ? `${a*b}<span class="hchant">哪一個乘出來是 ${a*b}？</span>`
+    : `${a}<span class="op">×</span>${b}<span class="hchant">哪一個是答案？</span>`;
+  const n=$('#skynum'); if(n) n.textContent=`第 ${g.pos} 題 / ${g.total}`;
+}
+/* 提示句跟全站一樣放在標題下面（小孩的視線由上往下，放最底下等於沒寫）*/
+function skyNote(t){ const el=$('#skynote'); if(el){ el.textContent=t||''; el.classList.toggle('on', !!t); } }
+/* 有些東西有好幾種配色（天燈四色、風箏五色、禮物盒三色），照順序發，
+   配色的組數不超過答案數的時候，一題裡每一種都會出現 */
+function skyTint(K,i){
+  if(!K.tints || !K.tints.length) return '';
+  const c=K.tints[i%K.tints.length];
+  return c.map((v,k)=>`;--g${k+1}:${v}`).join('');
+}
+/* 把飛行物畫出來（整題只畫一次，之後每一幀只改 transform）*/
+function skyRender(){
+  const g=game, box=$('#sky'); if(!g||!box) return;
+  const lv=g.lv, K=skyKind(lv), bg=SKY_BG[lv.bg]||SKY_BG.day;
+  box.style.background=bg.css;
+  box.classList.toggle('dark', lv.bg==='night' || lv.bg==='space');
+  box.innerHTML=bg.deco()+g.items.map((it,i)=>
+    `<button class="sky-it k-${lv.kind}" data-act="skytap" data-arg="${i}"
+       style="width:${K.w}px;--ny:${lv.ny}${skyTint(K,i)}" aria-label="${it.t}">
+       <span class="sky-in" style="--sw:${(3.8+(i%3)*0.7).toFixed(1)}s;--sd:${(i*0.37).toFixed(2)}s">
+         <svg viewBox="${K.vb}" aria-hidden="true">${K.svg}${K.vary?K.vary(i):''}</svg>
+         <span class="skyn">${it.t}</span></span></button>`).join('');
+  g.els=[...box.querySelectorAll('.sky-it')];
+  skyPaint();
+}
+/* 一個東西現在在哪裡。p=0 剛好在入口外面、p=1 剛好在出口外面。
+   回傳的是左上角的像素座標，上下飛和左右飛共用同一組算式 */
+function skyPos(p, dir, W, H, w, h, lane){
+  if(dir==='right') return {x:-w + p*(W+w), y:Math.max(2, Math.min(H-h-2, (lane/100)*H - h/2))};
+  const x=Math.max(2, Math.min(W-w-2, (lane/100)*W - w/2));
+  return dir==='down' ? {x, y:-h + p*(H+h)} : {x, y:H - p*(H+h)};
+}
+function skyPaint(){
+  const g=game, box=$('#sky'); if(!g||!box||!g.els) return;
+  const W=box.clientWidth||340, H=box.clientHeight||360;
+  const e0=g.els[0];
+  const w=(e0&&e0.offsetWidth)||84, h=(e0&&e0.offsetHeight)||110;
+  g.items.forEach((it,i)=>{
+    const el=g.els[i]; if(!el||it.gone) return;
+    const p=((g.t/g.sec)+it.o)%1;
+    const q=skyPos(p, g.lv.dir, W, H, w, h, it.lane);
+    it.x=q.x; it.y=q.y;
+    el.style.transform=`translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`;
+  });
+}
+function skyRun(){
+  const g=game; if(!g||g.mode!=='sky') return;
+  if(g.raf) cancelAnimationFrame(g.raf);
+  g.last=0;
+  const loop=ts=>{
+    const gg=game;
+    if(!gg||gg.mode!=='sky'||currentView!=='sky') return;
+    if(!gg.last) gg.last=ts;
+    const dt=Math.min(120, ts-gg.last); gg.last=ts;
+    /* 彈窗打開時先停住，不然小孩在看說明，答案在後面一直飛 */
+    if(!gg.paused && !gg.locked && !document.getElementById('modal')) skyStep(dt);
+    skyPaint();
+    gg.raf=requestAnimationFrame(loop);
+  };
+  g.raf=requestAnimationFrame(loop);
+}
+function skyStep(dt){ const g=game; if(g&&g.mode==='sky') g.t += dt/1000; }
+function skyTap(i){
+  const g=game; if(!g||g.mode!=='sky'||g.locked) return;
+  const it=g.items[+i]; if(!it||it.gone) return;
+  const {a,b}=g.cur;
+  /* 熟練度只記第一次點：一題點三次不該被算成三次不熟 */
+  if(!g.tried){ g.tried=true; record(a,b,it.ok); }
+  if(!it.ok){
+    /* 點錯不扣東西、不結束 —— 它繼續飛，想點幾次就點幾次 */
+    g.missed=true; g.combo=0;
+    const el=g.els[+i];
+    if(el){ el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); }
+    /* 提示不講答案：這一關不會結束、想點幾次都可以，先把答案說出來等於不用算 */
+    skyNote('慢慢來，這個不是，再找找看。');
+    sfx.wrong();
+    return;
+  }
+  g.locked=true;
+  if(!g.missed) g.firstCorrect++;      /* 這一題沒點錯過才算「第一次就點對」*/
+  g.combo++; g.maxCombo=Math.max(g.maxCombo,g.combo);
+  /* 答對一次就飛快一點點，但不會快過 min —— 一回合下來自己會感覺到越來越急 */
+  g.sec=Math.max(g.lv.min*(reduceMotion?1.8:1), g.sec-g.lv.up2*(reduceMotion?1.8:1));
+  sfx.right(g.combo);
+  say(chant(a,b));
+  skyNote(chant(a,b));
+  skyFly(+i);
+  clearTimeout(g.t2);
+  g.t2=setTimeout(()=>{ if(game&&game.mode==='sky') skyNextQ(); }, reduceMotion?260:860);
+}
+/* 點中了：那一個先閃一下放大，然後**全部一起**往它們本來的方向飛走。
+   全部一起走比「只有對的那個走」好看，也不會讓小孩以為別的答案還要再處理 */
+function skyFly(i){
+  const g=game; if(!g.els) return;
+  g.items.forEach((it,k)=>{
+    const el=g.els[k]; if(!el) return;
+    it.gone=true;
+    el.style.setProperty('--x0', (it.x||0).toFixed(1)+'px');
+    el.style.setProperty('--y0', (it.y||0).toFixed(1)+'px');
+    el.classList.add(k===i ? 'hit' : 'away');
+    el.style.animationDelay=(k===i?0:0.06+Math.abs(k-i)*0.05)+'s';
+    if(k!==i) el.style.pointerEvents='none';
+  });
+  const box=$('#sky');
+  /* 雪花那一關往下飛，但過關時不要讓它們繼續往下掉（看起來像沒接住），
+     改成全部原地一起消失 —— 所以方向可以被 lv.out 蓋掉 */
+  if(box) box.classList.add('dir-'+(g.lv.out||g.lv.dir));
+  burstAt(g.els[i], 18);
+}
+function skyFlip(){
+  const g=game; if(!g||g.mode!=='sky') return;
+  g.dir = g.dir==='exp' ? 'num' : 'exp';
+  /* 同一題換個問法重問，不要跳過 —— 跳過等於按一下就少一題 */
+  g.pos--;
+  clearTimeout(g.t2);
+  skyNextQ();
+  sfx.tap();
+}
+function finishSky(){
+  const g=game; if(!g) return;
+  if(g.raf) cancelAnimationFrame(g.raf);
+  clearTimeout(g.t2);
+  const score=g.firstCorrect, total=g.total;
+  markPlayed();
+  /* 這一關不直接給金幣，金幣走攤子任務（超級任務的第三格），所以玩完要記一回 */
+  const d=ensureDaily();
+  if(d){ d.p.rounds++; d.p.skies++; }
+  g.result={sky:true, hard:true, score, total, slabel:'第一次就點對', coins:0,
+    grade: score===total?3 : score>=Math.ceil(total*0.7)?2 : 1,
+    maxCombo:g.maxCombo, newBest:false, lv:g.lv.id, set:g.set, ic:g.lv.icon};
+  save(); checkQuests();
+  go('result');
 }
 /* ---------- 彩虹貪食蛇 ---------- */
 let snakeLvId = 'e';
@@ -5404,6 +6125,13 @@ document.addEventListener('click', e=>{
     case 'bonus': claimBonus(arg); break;
     case 'tier': sfx.tap(); openTier(arg); break;
     case 'players': closeModal(); if(inGame()){ askQuit(); break; } endGame(); go('players'); break;
+    case 'abjump': abJump(arg); break;
+    case 'skyPick': closeModal(); if(inGame()){ askQuit(); break; } endGame(); go('skyPick'); break;
+    case 'skyset': skySetId=arg; VIEWS.skyPick(); sfx.tap(); break;
+    case 'skylv': skyLvId=arg; VIEWS.skyPick(); sfx.tap(); break;
+    case 'skystart': startSky(arg, skyLvId, skySetId); break;
+    case 'skytap': skyTap(arg); break;
+    case 'skyflip': skyFlip(); break;
     case 'about': closeModal(); if(inGame()){ askQuit(); break; } endGame(); go('about'); break;
     case 'addForm': go('addPlayer'); break;
     case 'setava': {
@@ -5458,6 +6186,7 @@ document.addEventListener('click', e=>{
         : lastSetup.mode==='timed' ? startTimed()
         : lastSetup.mode==='hunt' ? startHunt(lastSetup.table)
         : lastSetup.mode==='snake' ? startSnake(lastSetup.table, lastSetup.lv)
+        : lastSetup.mode==='sky' ? startSky(lastSetup.table, lastSetup.lv, lastSetup.set)
         : lastSetup.mode==='learn' ? startLearn()
         : lastSetup.mode==='pair' ? startPair(lastSetup.style, lastSetup.lv)
         : startStage(lastSetup.stage);
