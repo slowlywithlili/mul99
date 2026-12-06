@@ -514,6 +514,8 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
 .snlv.on > span{color:var(--on-color);opacity:.85}
 .snlv.e.on{background:var(--mint)} .snlv.m.on{background:#9FB7CB}
 .snlv.h.on{background:var(--sun)}
+/* 新遊戲通知裡那棵聖誕樹，比內文大一點才看得出是樹 */
+.xtree .ic{width:1.9em;height:1.9em;vertical-align:-.55em}
 /* 「給大人的說明」的頁面目錄：一排小圓鈕，窄螢幕自己換行。
    字小但按壓範圍要撐到 44px，所以用 ::after 往外撐（不影響版面高度）*/
 .abindex{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
@@ -585,8 +587,12 @@ main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
 .btn.twoline b{display:block;font-size:.92em}
 .btn.twoline small{display:block;font-size:.8em;font-weight:700;opacity:.85}
 /* 主題切換（台灣／聖誕）*/
-.skysets{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
-.skysets .btn{min-width:7.5em}
+.skysets{display:flex;gap:8px;justify-content:center;margin-bottom:12px;padding-top:18px}
+.skysets .btn{min-width:7.5em;position:relative;overflow:visible}
+/* 聖誕帽斜掛在按鈕的右上角。不吃點擊，所以按壓範圍不受影響 */
+.xhat{position:absolute;right:-9px;top:-13px;width:34px;height:29.5px;
+  transform:rotate(17deg);pointer-events:none;
+  filter:drop-shadow(0 2px 3px rgba(56,70,92,.25))}
 .snhearts{font-size:17px;letter-spacing:1px;white-space:nowrap}
 .snbar{display:flex;gap:3px;flex:1;justify-content:center}
 .snbar i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--hair);background:var(--track)}
@@ -1361,13 +1367,20 @@ const SKY_SETS = [
     {id:'m', icon:'kite',    kind:'kite',    name:'新竹風箏', d1:'風吹得快一點', d2:'五個答案', opts:5, sec:10, min:7.6, up2:0.3,  ny:'34%', dir:'up',    bg:'day'},
     {id:'h', icon:'rocket',  kind:'rocket',  name:'島脈火箭', d1:'咻一下就過去', d2:'六個答案', opts:6, sec:7,  min:5,   up2:0.25, ny:'34%', dir:'up',    bg:'space'}
   ]},
-  {id:'xm', name:'聖誕', lv:[
+  {id:'xm', name:'聖誕', hat:true, lv:[
     {id:'e', icon:'snow',    kind:'snow',    name:'雪花',     d1:'慢慢飄下來',   d2:'四個答案', opts:4, sec:13, min:13,  up2:0,    ny:'50%', dir:'down',  bg:'snowday', out:'fade'},
     {id:'m', icon:'gift',    kind:'gift',    name:'禮物',     d1:'慢慢飄上去',   d2:'五個答案', opts:5, sec:10, min:7.6, up2:0.3,  ny:'67%', dir:'up',    bg:'cabin'},
     {id:'h', icon:'deer',    kind:'deer',    name:'馴鹿',     d1:'跑得超級快',   d2:'六個答案', opts:6, sec:7,  min:5,   up2:0.25, ny:'60%', dir:'right', bg:'night'}
   ]}
 ];
 
+/* 聖誕那一套的按鈕右上角斜掛一頂聖誕帽。
+   位置是絕對定位、不吃點擊（pointer-events:none），所以不會縮小按壓範圍 */
+const SANTA_HAT = `<svg class="xhat" viewBox="0 0 30 26" aria-hidden="true">
+  <path d="M3.8,18.6C3.8,9.6 8,3.2 14.2,3.2c4.6,0 7.6,2.4 8.2,5.2 .5,2.4 -.6,4.4 -3,5.6 -2.4,1.7 -1.8,3.8 -1.8,4.6Z" fill="#C9564C"/>
+  <path d="M3.8,18.6C3.8,9.6 8,3.2 14.2,3.2c1.1,0 2.1,.14 3,.4 -4.8,2.8 -7.4,8 -7.6,15Z" fill="#D9685C"/>
+  <rect x="1.8" y="16.4" width="17.6" height="7" rx="3.2" fill="#F7F2E6"/>
+  <circle cx="23.8" cy="8.4" r="4.2" fill="#F7F2E6"/></svg>`;
 const SKY_SET_BY={}; SKY_SETS.forEach(s=>{ SKY_SET_BY[s.id]=s; });
 /* 飛在天上的東西。每一種自己的畫布比例不一樣（馴鹿是橫的），所以 vb 和 w 要分開記。
    數字另外用 HTML 疊上去，才吃得到數字字型。
@@ -2956,6 +2969,12 @@ const ICON={
   lantern:`<rect x="7.6" y="3.4" width="8.8" height="2.6" rx="1.3" fill="var(--ic2)"/><path d="M8.2,6h7.6l1.5,9.4a1.7,1.7 0 0 1 -1.7,2H8.4a1.7,1.7 0 0 1 -1.7,-2Z" fill="currentColor"/><path d="M9.6,8h4.8l.9,5.6H8.7Z" fill="var(--ic2)" opacity=".45"/><path d="M12,18.2c1,1 1.5,2.2 1.4,3.6 -.9,-.7 -1.9,-.7 -2.8,0 -.1,-1.4 .4,-2.6 1.4,-3.6Z" fill="var(--ic2)"/>`,
   kite:`<path d="M12,1.8 19.4,9.6 12,18.4 4.6,9.6Z" fill="currentColor"/><path d="M12,1.8V18.4M4.6,9.6H19.4" stroke="var(--ic2)" stroke-width="1.1" opacity=".75"/><path d="M12,18.4c-1.7,1.1 -1.7,2.5 0,3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10.2" cy="20.2" r="1.1" fill="var(--ic2)"/>`,
   rocket:`<path d="M12,1.6c2.7,2.4 4.2,5.8 4.2,9.6 0,2.4 -.6,4.6 -1.8,6.5H9.6C8.4,15.8 7.8,13.6 7.8,11.2 7.8,7.4 9.3,4 12,1.6Z" fill="currentColor"/><circle cx="12" cy="9" r="2.1" fill="var(--ic2)"/><path d="M9.6,13.2 6,17.2l.3,2.6 3.3,-2.2ZM14.4,13.2 18,17.2l-.3,2.6 -3.3,-2.2Z" fill="var(--ic2)"/><path d="M12,18.4c1.1,1.2 1.6,2.6 1.5,4.2 -1,-.8 -2,-.8 -3,0 -.1,-1.6 .4,-3 1.5,-4.2Z" fill="var(--ic2)"/>`,
+  tree:`<path d="M12,2 17,8.6H7Z" fill="currentColor"/><path d="M12,6.6 18.6,14.6H5.4Z" fill="currentColor"/>
+    <path d="M12,12 20.2,20.6H3.8Z" fill="currentColor"/>
+    <rect x="10.5" y="20" width="3" height="2.8" rx=".8" fill="var(--ic2)"/>
+    <g fill="var(--ic2)"><circle cx="12" cy="6.4" r="1.1"/><circle cx="9.3" cy="12.6" r="1.1"/>
+      <circle cx="14.8" cy="13.4" r="1.1"/><circle cx="7.6" cy="18.4" r="1.1"/>
+      <circle cx="12" cy="17.6" r="1.1"/><circle cx="16.4" cy="18.6" r="1.1"/></g>`,
   snow:`<g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12,2.4V21.6M3.7,7.2 20.3,16.8M3.7,16.8 20.3,7.2"/></g><g stroke="var(--ic2)" stroke-width="1.5" stroke-linecap="round"><path d="M12,5.6 9.4,7.8M12,5.6 14.6,7.8M12,18.4 9.4,16.2M12,18.4 14.6,16.2M6.3,9 6.5,12M6.3,9 9.2,7.6M17.7,15 17.5,12M17.7,15 14.8,16.4M6.3,15 9.2,16.4M6.3,15 6.5,12M17.7,9 14.8,7.6M17.7,9 17.5,12"/></g>`,
   gift:`<rect x="3.4" y="9.6" width="17.2" height="12.2" rx="2" fill="currentColor"/><path d="M2.6,6.4h18.8a1.1,1.1 0 0 1 1.1,1.1v2.1a1.1,1.1 0 0 1 -1.1,1.1H2.6a1.1,1.1 0 0 1 -1.1,-1.1V7.5A1.1,1.1 0 0 1 2.6,6.4Z" fill="var(--ic2)"/><path d="M10.6,6.4h2.8v15.4h-2.8Z" fill="var(--ic2)"/><path d="M12,6.4C10.4,3 7.2,1.8 5.9,3.6 4.7,5.3 6.8,7 12,7c5.2,0 7.3,-1.7 6.1,-3.4 -1.3,-1.8 -4.5,-.6 -6.1,2.8Z" fill="var(--ic2)"/>`,
   deer:`<path d="M15.4,5.6 13,1.2l3.6,1.8 1.6,-2.8 1.4,3.6 3.2,-1.2 -2.6,3.4Z" fill="currentColor"/><ellipse cx="9.6" cy="14.4" rx="7.4" ry="4.8" fill="currentColor"/><circle cx="17.2" cy="8.2" r="4.1" fill="var(--ic2)"/><circle cx="21.1" cy="10.4" r="1.8" fill="currentColor"/><path d="M5.2,18.4 4,22.6M9,18.8 8.4,23M13,18.2 12.6,22.6M16.2,16.6 16.8,21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M2.4,12.6 .6,11.4l.6,1.6 -1,.8 2.6,.4Z" fill="currentColor"/>`,
@@ -3576,7 +3595,7 @@ const INFO = {
      小孩今天找不到金幣在哪，就是因為原本那份清單太長，而且講的是全站 */
   here:{t:'這裡的金幣', ic:'coin', li:() => {
     const d=ensureDaily();
-    if(GUEST || !d) return ['訪客模式不會留下金幣喔。'];
+    if(!d) return [];
     const st=Math.max(0, STAGE_CAP - d.p.stageCoins), ti=d.p.timedCoins?0:1;
     const li=[];
     if(st) li.push('再過 1 關，就可以拿到金幣喔！');
@@ -3591,8 +3610,8 @@ function showInfo(kind){
   const li = typeof f.li==='function' ? f.li() : f.li;
   showModal(`<h3>${ic(f.ic)} ${f.t}</h3>
     <ul class="helplist" style="margin-top:10px">${li.map(x=>`<li>${mk(x)}</li>`).join('')}</ul>
-    <p class="infonow">你現在有 <b>${n}</b> 枚金幣${GUEST?'':`，今天還能拿 <b>${coinsLeftToday()}</b> 枚`}</p>
-    ${GUEST?'<p class="note" style="margin-top:4px">訪客模式不會留下金幣喔。</p>':''}
+    <p class="infonow">你現在有 <b>${n}</b> 枚金幣，今天還能拿 <b>${coinsLeftToday()}</b> 枚</p>
+    ${GUEST?'<p class="note" style="margin-top:4px">訪客模式的金幣不會留下來喔。</p>':''}
     ${f.note?`<p class="note helpnote">${mk(f.note)}</p>`:''}
     <div class="row"><button class="btn sun big" data-act="closeModal">知道了！</button></div>`);
   sfx.tap();
@@ -4052,7 +4071,7 @@ const VIEWS = {
   skyPick(){
     const set=skySet(), lv=skyLv();
     const sets=SKY_SETS.map(x=>`<button class="btn ${x.id===set.id?'sun':''}" data-act="skyset" data-arg="${x.id}"
-      aria-pressed="${x.id===set.id}">${x.name}</button>`).join('');
+      aria-pressed="${x.id===set.id}">${x.name}${x.hat?SANTA_HAT:''}</button>`).join('');
     const lvs=set.lv.map(l=>`<button class="snlv ${l.id} ${l.id===lv.id?'on':''}" data-act="skylv" data-arg="${l.id}" aria-pressed="${l.id===lv.id}">
       <b>${ic(l.icon)}<span>${l.name}</span></b>
       <span>${l.d1}</span><span>${l.d2}</span></button>`).join('');
@@ -4203,9 +4222,9 @@ const VIEWS = {
     const m=me(), sv=m.stages||{}, mode=state.settings.input;   /* 今天還剩幾枚交給 playCoinsLeft() 算 */
     /* 金幣記號只掛一顆：掛在「下一個還沒過的關卡」，而且今天還有額度才掛 */
     const d0=ensureDaily();
-    const stLeft = (!GUEST && d0) ? Math.max(0, STAGE_CAP - d0.p.stageCoins) : 0;
+    const stLeft = d0 ? Math.max(0, STAGE_CAP - d0.p.stageCoins) : 0;
     const nextCoin = stLeft ? ((STAGES.find(S=>!sv[S.n])||{}).n || 0) : 0;
-    const timedLeft = (!GUEST && d0 && !d0.p.timedCoins) ? 1 : 0;
+    const timedLeft = (d0 && !d0.p.timedCoins) ? 1 : 0;
     const cards=STAGES.map(S=>{
       const got=sv[S.n], st=got?got.best:0;
       let dots='';
@@ -4235,7 +4254,7 @@ const VIEWS = {
         <span class="ss">60 秒內答對越多越好${m.timedBest?`・最好 ${m.timedBest} 題`:''}</span>
         ${timedLeft
           ? `<span class="cointag">${ic('coin')} 答對 ${TIMED_GOAL} 題就有 1 枚金幣</span>`
-          : `<span class="sno">${GUEST?`答對 ${TIMED_GOAL} 題有 1 枚金幣（每天一次）`:'今天這一枚金幣已經拿過了'}</span>`}
+          : `<span class="sno">今天這一枚金幣已經拿過了</span>`}
       </button>
       <h3 style="font-size:17px;margin:18px 2px 10px">一關一關練</h3>
       <div class="slist">${cards}</div>`;
@@ -4747,7 +4766,7 @@ function coinsLeftToday(){
    首頁氣球和關卡列表都用這一個，不要各算各的——重複算過一次就錯過一次 */
 function playCoinsLeft(){
   const d=ensureDaily();
-  if(GUEST || !d) return 0;
+  if(!d) return 0;
   let n = Math.max(0, STAGE_CAP - d.p.stageCoins);
   if(!d.p.timedCoins) n += 1;
   n += pumpCoinLeft();
@@ -4757,13 +4776,15 @@ function playCoinsLeft(){
    小孩看得懂數字，但不知道要去哪裡按，所以改成直接指路 */
 function coinHintHere(){
   const d=ensureDaily();
-  if(GUEST || !d) return '訪客模式不會留下金幣喔。';
+  if(!d) return '';
   if(Math.max(0, STAGE_CAP - d.p.stageCoins)) return '有金幣記號的那一關，過關就有 1 枚金幣！';
   if(!d.p.timedCoins) return '過關的金幣今天拿完了，比快挑戰還有 1 枚！';
   return '這裡今天的金幣拿完了，明天會再長出來。';
 }
 /* 補氣站：全部補好給 1 枚，一天一次。
-   沒有題目可以補的日子不算這一枚，否則首頁會顯示一枚今天永遠拿不到的金幣 */
+   沒有題目可以補的日子不算這一枚，否則首頁會顯示一枚今天永遠拿不到的金幣。
+   **訪客模式整個不開**（`pumpAdd()` 也直接 return）：補氣站是跨天的設計
+   （「今天沒想起來的那幾題，明天會再來找你」），訪客沒有明天，開了只會跳空 */
 function pumpCoinLeft(){
   const d=ensureDaily();
   if(GUEST || !d) return 0;
@@ -4771,7 +4792,6 @@ function pumpCoinLeft(){
 }
 /* 剛好把今天的金幣領完時說一聲，小孩才知道不是壞掉了 */
 function coinDoneCheck(){
-  if(GUEST) return;
   const d=ensureDaily();
   if(!d || d.allDone || coinsLeftToday()>0) return;
   d.allDone=true; save();
@@ -4881,10 +4901,9 @@ function draw(){
    以後要再公告什麼，把 id 加一就好，不用每次再多一個存檔欄位。
    不講關卡的名字：「Catch me!」六歲讀不出來，直接講玩法他才對得上那顆氣球。
    也不寫「飛」—— 六關裡雪花是落下來的、馴鹿是用跑的 */
-const NOTICE = { id:1, html:()=>`<h3>${ic('lantern')} 多了一個新遊戲！</h3>
-  <p>答案會自己動來動去。</p>
-  <p>看到對的那一個，就點它一下。</p>
-  <p>點錯沒關係，它還會再過來。</p>
+const NOTICE = { id:2, html:()=>`<h3>新遊戲來了！</h3>
+  <p><span class="xtree" style="color:#5E7B58;--ic2:#E9B749">${ic('tree')}</span> 聖誕關卡等你來玩</p>
+  <p>如果不會玩，可以按「我教你玩」喔！</p>
   <div class="row"><button class="btn sun big" data-focus data-act="skyPick">去看看</button>
     <button class="btn big" data-act="closeModal">等一下再玩</button></div>` };
 function showNotice(){
