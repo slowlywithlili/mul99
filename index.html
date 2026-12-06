@@ -3407,7 +3407,7 @@ const MODES = [
   {act:'snakePick', grp:'hard', name:'彩虹貪食蛇',   ic:'snake', shape:'gore',  pat:'',
     sub:m=>`吃到對的蘋果就變長${m.snakeBest?`　最長 ${m.snakeBest}`:''}`},
   {act:'skyPick',   grp:'hard', name:'Catch me!',   ic:'lantern', shape:'band', pat:'pat-dot',
-    sub:()=>'點中會動的那個答案'},
+    sub:()=>'答案一直動，抓到就過關'},
   {act:'stages',    grp:'hard', name:'乘法實戰家',   ic:'steps', shape:'solid', pat:'pat-zig',
     sub:m=>{
       /* 金幣不要只躲在說明裡，直接寫在氣球上；一行放不下，有金幣時就先講金幣 */
@@ -3814,7 +3814,7 @@ const VIEWS = {
         <div class="guestbox">
           <button class="btn sage" data-act="guestStart">${ic('user')} 用訪客模式玩</button>
           <p class="note">不用打名字就能玩所有遊戲，<br>
-            但是<b>沒有金幣可以收集</b>，貼紙和紀錄也不會留下來。<br>
+            但是<b>轉蛋貼紙和紀錄不會留下來</b>。<br>
             隨時可以回來取名字，變成正式的挑戰者。</p>
         </div>
       </section>`;
@@ -3849,7 +3849,7 @@ const VIEWS = {
           <span class="pill">${ic('book')} ${ownedCount}/${STICKERS.length}</span>
         </div>
       </section>
-      ${ GUEST ? `<div class="guestbar">${ic('warn','lg')}<span><b>訪客模式</b>：沒有金幣可以收集，貼紙和紀錄也不會留下來。</span><button class="btn small" data-act="toName">取名字</button></div>` : '' }
+      ${ GUEST ? `<div class="guestbar">${ic('warn','lg')}<span><b>訪客模式</b>：轉蛋貼紙和紀錄不會留下來。</span><button class="btn small" data-act="toName">取名字</button></div>` : '' }
       ${tip?helper(mk(tip)):''}
       <section class="modes">${balloonsHTML(m)}${pumpBalloonHTML(m)}</section>
       <div class="gdock"><button class="gbtn" data-act="book" aria-label="我的轉蛋機">${gachaSVG()}<b>我的轉蛋機</b></button></div>
@@ -6143,7 +6143,7 @@ document.addEventListener('click', e=>{
       break;
     }
     case 'ava': formAvatar=arg; document.querySelectorAll('.ava-opt').forEach(b=>b.classList.toggle('on', b.dataset.arg===arg)); sfx.tap(); break;
-    case 'guestStart': startGuest(); updateTop(); go('home'); toast('訪客模式：沒有金幣可以收集喔。'); break;
+    case 'guestStart': startGuest(); updateTop(); go('home'); toast('訪客模式：紀錄不會留下來喔。'); break;
     case 'toName': go('welcome'); break;
     case 'createPlayer': {
       const n=readName();
