@@ -1356,21 +1356,28 @@ const SNAKE_WIN = RAINBOW.length * SNAKE_RAINBOWS - SNAKE_LEN0;   /* ＝要吃�
    目前有兩套：台灣（天燈／風箏／火箭）和聖誕（雪花／禮物氣球／馴鹿），在選難度那一頁切換。
 
    dir＝往哪個方向飛：up 由下往上、down 由上往下、right 由左往右。
-   sec＝從一邊飛到另一邊要幾秒；每答對一題快一點點（up2），但不會快過 min。
+   v＝每秒走幾個 px（不是「一趟幾秒」）；每答對一題加 up，但不會超過 vmax。
+   為什麼不用「一趟幾秒」：一趟多長要看框的大小和方向 ——
+   天空框是矮胖的（手機上 358 寬 × 418 高），橫著跑的那一趟比直的短 13%，
+   而且框的寬度會從 358 一路長到 588，高度卻被 clamp 夾在 290～440。
+   結果就是「同樣寫 7 秒」的馴鹿，在手機上只有 68 px/s、在 iPad 上變成 101 px/s，
+   而禮物不管在哪裡都是 55 —— 兩關的差距在手機上是 1.24 倍、在 iPad 橫放是 2 倍。
+   改成寫 px/s、再用當下量到的距離回推秒數，六關才真的可以互相比較，
+   也才不會換一台裝置就變調。兩套主題用同一組數字，難度一到三完全對齊。
    opts 含正解在內，所以「三個答案」＝1 對 2 錯。
    ny＝數字印在那個東西的哪個高度（各自的紙面／布面位置不一樣）。
    bg＝背景，查 SKY_BG。*/
 const SKY_Q = 10;            /* 一回合幾題 */
 const SKY_SETS = [
   {id:'tw', name:'台灣', lv:[
-    {id:'e', icon:'lantern', kind:'lantern', name:'平溪天燈', d1:'慢慢飄上去',   d2:'四個答案', opts:4, sec:13, min:13,  up2:0,    ny:'45%', dir:'up',    bg:'dusk'},
-    {id:'m', icon:'kite',    kind:'kite',    name:'新竹風箏', d1:'風吹得快一點', d2:'五個答案', opts:5, sec:10, min:7.6, up2:0.3,  ny:'34%', dir:'up',    bg:'day'},
-    {id:'h', icon:'rocket',  kind:'rocket',  name:'島脈火箭', d1:'咻一下就過去', d2:'六個答案', opts:6, sec:7,  min:5,   up2:0.25, ny:'34%', dir:'up',    bg:'space'}
+    {id:'e', icon:'lantern', kind:'lantern', name:'平溪天燈', d1:'慢慢飄上去',   d2:'四個答案', opts:4, v:40, vmax:40,  up:0,   ny:'45%', dir:'up',    bg:'dusk'},
+    {id:'m', icon:'kite',    kind:'kite',    name:'新竹風箏', d1:'風吹得快一點', d2:'五個答案', opts:5, v:58, vmax:76,  up:2,   ny:'34%', dir:'up',    bg:'day'},
+    {id:'h', icon:'rocket',  kind:'rocket',  name:'島脈火箭', d1:'咻一下就過去', d2:'六個答案', opts:6, v:84, vmax:111, up:3,   ny:'34%', dir:'up',    bg:'space'}
   ]},
   {id:'xm', name:'聖誕', hat:true, lv:[
-    {id:'e', icon:'snow',    kind:'snow',    name:'雪花',     d1:'慢慢飄下來',   d2:'四個答案', opts:4, sec:13, min:13,  up2:0,    ny:'50%', dir:'down',  bg:'snowday', out:'fade'},
-    {id:'m', icon:'gift',    kind:'gift',    name:'禮物',     d1:'慢慢飄上去',   d2:'五個答案', opts:5, sec:10, min:7.6, up2:0.3,  ny:'67%', dir:'up',    bg:'cabin'},
-    {id:'h', icon:'deer',    kind:'deer',    name:'馴鹿',     d1:'跑得超級快',   d2:'六個答案', opts:6, sec:7,  min:5,   up2:0.25, ny:'60%', dir:'right', bg:'night'}
+    {id:'e', icon:'snow',    kind:'snow',    name:'雪花',     d1:'慢慢飄下來',   d2:'四個答案', opts:4, v:40, vmax:40,  up:0,   ny:'50%', dir:'down',  bg:'snowday', out:'fade'},
+    {id:'m', icon:'gift',    kind:'gift',    name:'禮物',     d1:'慢慢飄上去',   d2:'五個答案', opts:5, v:58, vmax:76,  up:2,   ny:'67%', dir:'up',    bg:'cabin'},
+    {id:'h', icon:'deer',    kind:'deer',    name:'馴鹿',     d1:'跑得超級快',   d2:'六個答案', opts:6, v:84, vmax:111, up:3,   ny:'60%', dir:'right', bg:'night'}
   ]}
 ];
 
@@ -5032,7 +5039,7 @@ function startSky(table, lvId, setId){
   lastSetup={mode:'sky', table, lv:lv.id, set:skySetId};
   game={mode:'sky', table:(table==='mix'?0:+table), lv, set:skySetId, dir:(game&&game.dir)||'num',
     /* 減速不是關掉：這個遊戲的玩法就是「會動的東西」，停下來就沒得玩了 */
-    sec:lv.sec*(reduceMotion?1.8:1), t:0, raf:0, last:0, paused:false,
+    v:lv.v/(reduceMotion?1.8:1), dist:0, t:0, raf:0, last:0, paused:false,
     total:SKY_Q, pos:0, firstCorrect:0, combo:0, maxCombo:0, tried:false, missed:false,
     items:[], cur:null, locked:false};
   go('sky');
@@ -5109,9 +5116,12 @@ function skyPaint(){
   const W=box.clientWidth||340, H=box.clientHeight||360;
   const e0=g.els[0];
   const w=(e0&&e0.offsetWidth)||84, h=(e0&&e0.offsetHeight)||110;
+  /* 一趟的長度＝進場到出場，橫的看框寬、直的看框高。
+     速度是寫死的 px/s，秒數由這個距離回推，所以換裝置不會變調 */
+  g.dist = g.lv.dir==='right' ? W+w : H+h;
   g.items.forEach((it,i)=>{
     const el=g.els[i]; if(!el||it.gone) return;
-    const p=((g.t/g.sec)+it.o)%1;
+    const p=(g.t+it.o)%1;
     const q=skyPos(p, g.lv.dir, W, H, w, h, it.lane);
     it.x=q.x; it.y=q.y;
     el.style.transform=`translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`;
@@ -5133,7 +5143,12 @@ function skyRun(){
   };
   g.raf=requestAnimationFrame(loop);
 }
-function skyStep(dt){ const g=game; if(g&&g.mode==='sky') g.t += dt/1000; }
+/* 相位累加的是「這一幀走了幾分之一趟」，不是秒數。
+   這樣答對加速、或是轉成橫式把框變寬的時候，東西不會瞬間跳位置 */
+function skyStep(dt){
+  const g=game; if(!g||g.mode!=='sky') return;
+  g.t += (dt/1000) * g.v / Math.max(1, g.dist||530);
+}
 function skyTap(i){
   const g=game; if(!g||g.mode!=='sky'||g.locked) return;
   const it=g.items[+i]; if(!it||it.gone) return;
@@ -5154,7 +5169,7 @@ function skyTap(i){
   if(!g.missed) g.firstCorrect++;      /* 這一題沒點錯過才算「第一次就點對」*/
   g.combo++; g.maxCombo=Math.max(g.maxCombo,g.combo);
   /* 答對一次就飛快一點點，但不會快過 min —— 一回合下來自己會感覺到越來越急 */
-  g.sec=Math.max(g.lv.min*(reduceMotion?1.8:1), g.sec-g.lv.up2*(reduceMotion?1.8:1));
+  g.v=Math.min(g.lv.vmax/(reduceMotion?1.8:1), g.v+g.lv.up/(reduceMotion?1.8:1));
   sfx.right(g.combo);
   say(chant(a,b));
   skyNote(chant(a,b));
