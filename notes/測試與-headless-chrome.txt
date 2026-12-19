@@ -1,0 +1,80 @@
+# 測試與-headless-chrome
+
+> 這份講：測試矩陣 26 支各管什麼、怎麼新增一支，以及 headless Chrome 踩過的坑。
+> 什麼時候讀：要寫測試或看不懂測試結果的時候讀。
+
+---
+
+## 執行
+
+直接用瀏覽器打開 `index.html` 即可。
+
+部署到 GitHub Pages：推到 repo 後，在 Settings → Pages 選擇從 `main` 分支根目錄發布。
+
+遊戲本體全部在 `index.html` 裡；根目錄另外的 `icon.svg`、`icon-180/192/512.png`、`manifest.webmanifest`
+只是「加到主畫面」用的圖示，拿掉也不影響遊戲。
+
+重出圖示（改完 `icon.svg` 之後）：
+
+```sh
+cd <repo 根目錄>
+for n in 180 192 512; do
+  printf '<!doctype html><meta charset=utf-8><style>html,body{margin:0;width:%dpx;height:%dpx;overflow:hidden;background:#FDFAF0}img{display:block;width:%dpx;height:%dpx}</style><img src="icon.svg">' $n $n $n $n > _r.html
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+    --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=2500 \
+    --window-size=$n,$n --screenshot=icon-$n.png "file://$PWD/_r.html"
+done
+rm _r.html
+```
+
+（`_r.html` 要跟 `icon.svg` 放在同一層，`<img>` 才找得到圖。）
+
+## 三、測試
+
+```bash
+cd ~/personal/mul99-tests
+./run.sh              # 完整矩陣（26 支）
+./run.sh r3.html      # 只跑一支
+```
+
+`run.sh` 會先跑 `rebuild.py`，把 `tails/*.txt`（測試腳本本體）接到**當下的** index.html 後面，產生 `build/*.html` 再跑。所以程式一改直接跑就好，不用手動同步。
+
+| 檔 | 管什麼 |
+|---|---|
+| `audit1/2/3` | 口訣、熟練度、存檔安全、跨日重置、惡意欄位、13 個歷史 bug 回歸 |
+| `rules` | 金幣規則（30 項）|
+| `r3` | 金幣新規則、畫廊整理、解說句位置、音效響度、光暈、鼓勵句（55 項）|
+| `r4` | 遊戲中提示句的位置與不位移、貪食蛇任務＝兩條彩虹、任務完成的一句話、光暈再縮小、鼓勵句增刪、刪畫文案、說明清單的句號、已淘汰用詞 |
+| `r5` | 17 個場景的資料完整、舊場景順序沒動、場景道具不跟貼紙共用、同一場景不重複出現、回首頁氣球的圓底 |
+| `r6` | 補氣站：誰會進去、何時出現、兩天才算補好、答錯歸零、金幣、訪客、首頁氣球、沒動到熟練度 |
+| `r7` | 頁尾三段（連結、分隔線、最後更新）、「關於遊戲」整頁五張卡片的內容與連結（含安裝步驟、結尾那朵雲、沒有 emoji）、回首頁、`HELP.about`、遊戲中按到會先問 |
+| `r8` | 新版本橫幅、實戰家的金幣記號與指路句、`INFO.here`、「按我拿金幣」、貪食蛇不慶祝、小夥伴輪流說話與點擊、全站不講「計分」 |
+| `r9` | 網站名稱／描述（含 og、twitter、ld+json）、給大人那頁五張卡片的順序、三處「家長請看」入口鈕、一個畫面只有一句灰字、補氣站的球橫躺、彩虹＝蛇身上的紫色 |
+| `r10` | 分享預覽圖的網址帶 `?v=`、家長鈕斷兩行、重點提醒指向「遊戲紀錄存在哪裡？」、補氣站氣球的灰字標金幣（拿過就不標）、補氣要兩個不同的日子 |
+| `rise` / `foot` | 進場動畫 / 頁尾與首頁提示 |
+| `host` / `r2host` / `visual` / `drv_visual` | 版面（多畫面 × 多寬度）|
+| `v_all` | 貼紙、轉蛋、畫作 |
+| `v_modal×6` | 28 個彈窗 × 6 種螢幕高度都捲得到按鈕 |
+
+新增測試：寫一支 tail 丟進 `tails/`，**再把檔名加進 `run.sh` 的 `LIST`**。
+（`rebuild.py` 會自動掃 `tails/` 產生 `build/`，但 `run.sh` 的清單是寫死的 —— 忘了加就是靜靜地不跑。）
+慣例是把結果塞進 `document.title`（`XXX OK` / `XXX BAD(n) 第一條訊息`）和 `<pre id=out>`。
+
+### headless Chrome 的坑（都踩過，不要再踩）
+
+- `--window-size` **不影響版面**，`innerWidth` 永遠是 500。量版面一定要放進 `<iframe width=N>` 宿主。截圖才能用 `--window-size` 裁切。
+- iframe 內容**不會出現在 `--dump-dom`** 裡。要嘛讓內層 `parent.postMessage()`，要嘛讓它寫 `parent.document.title`。
+- **虛擬時間不會推進 CSS 動畫。** 用 `setTimeout` 等於停在 `from` 那一格。驗動畫走 Web Animations API：`el.getAnimations()`、`a.effect.getTiming()`、`a.currentTime=`、`a.finish()`、`a.playState`。
+- **偽元素（`::before`）上的動畫**要 `el.getAnimations({subtree:true})` 才抓得到。
+- 量版面前先把動畫 `finish()`，否則量到的是動畫起點（曾經誤判頁尾蓋住攤子 31px）。
+- iframe 宿主要 `--allow-file-access-from-files --user-data-dir=/tmp/cr-mul99t`，不然 `contentDocument` 是 null。
+- 彈窗那組要 `--virtual-time-budget=90000`。
+- **測試 tail 裡不要用頂層 `const`** —— 會跟 index.html 的頂層宣告撞名（例如 `function num`），丟 SyntaxError 把整個 `<script>` 靜悄悄殺掉，症狀是「什麼都沒發生」。一律包 IIFE、變數加前綴。
+- **比對字串前先剝掉注音的 IVS 選擇子**：
+  ```js
+  const clean=t=>String(t).replace(/[\uDB40][\uDC00-\uDFFF]/g,'').replace(/\s+/g,'');
+  ```
+- 沒有全域的 `act()` 分派函式，分派是掛在 `document` 上的 click listener。要觸發動作就造一顆暫時按鈕再 `.click()`。
+- `showHelp()` **不吃參數**，它讀 `currentView`。選乘法表那個畫面的 view 名字是 `'pick'` 不是 `'reviewPick'`。
+
+---

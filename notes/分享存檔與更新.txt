@@ -1,0 +1,139 @@
+# 分享存檔與更新
+
+> 這份講：分享預覽圖與 SEO 的四個名詞、紀錄存在哪裡、更新怎麼送到小孩的裝置上。
+> 什麼時候讀：要改 title／og／預覽圖，或擔心更新會弄壞紀錄的時候讀。
+
+---
+
+## 三之二、分享出去的那一張（名詞對照）
+
+使用者講「網頁預覽圖」「那句話」的時候，指的是下面這四樣其中之一。改之前先對清楚是哪一個：
+
+| 使用者會怎麼說 | 正式名稱 | 改哪裡 |
+|---|---|---|
+| 網站名稱、分頁上的字 | `<title>` ／ `og:title` ／ `twitter:title` ／ ld+json 的 `name` | `index.html` 的 `<head>`，**四個要一起改** |
+| 網頁描述、連結下面那段小字 | `meta[name=description]` ／ `og:description` ／ `twitter:description` ／ ld+json 的 `description` | 同上，**180 字以內**，太長會被搜尋結果截掉 |
+| 網頁預覽圖、分享出去那張圖 | Open Graph 圖（`og.png`，1200×630） | 改版型 `og.html` → headless Chrome 截圖蓋掉 `og.png` |
+| 預覽圖上那行小字 | 預覽圖的**標語**（`og.html` 的 `.tag`） | 同上。**不要寫會過期的數字**（遊戲數、貼紙張數） |
+
+另外還有兩個常被混在一起、但其實是不同東西的：
+
+- **首頁的副標**（畫面上「九九乘法嘉年華」那行）＝ 氣氛，不是搜尋結果，改標題時不要順手改掉它。
+- **加到主畫面的名字** ＝ `manifest.webmanifest` 的 `name` / `short_name`，跟 `<title>` 分開存。
+
+**換圖、換標題之後一定要把 `og:image` / `twitter:image` 的 `?v=` 加一號。**
+LINE 和 Facebook 用**網址**當快取的鍵，檔名沒變就繼續拿舊的。
+連結本身的標題和描述也會被 LINE 快取（改完當下分享還是舊的），
+想馬上看到新的就分享一次帶問號的網址；Facebook 用
+[Sharing Debugger](https://developers.facebook.com/tools/debug/) 按 Scrape Again。
+
+## 搜尋引擎
+
+`index.html` 的 `<head>` 裡有 `description`、Open Graph、Twitter Card、`canonical`
+和 JSON-LD（`VideoGame` 結構化資料）。根目錄有 `robots.txt` 和 `sitemap.xml`。
+### 分享預覽圖（og.png）
+
+分享到 LINE / Facebook 時連結上方那張圖是 `og.png`（1200×630）。
+版型是 repo 裡的 **`og.html`**，改完重新截圖就好：
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+  --window-size=1200,630 --hide-scrollbars --force-device-scale-factor=1 \
+  --screenshot=og.png og.html
+```
+
+圖上那行標語**不要寫會過期的數字**。原本寫「六個遊戲・63 張貼紙・免費・免安裝」，
+遊戲和貼紙都還會再加，數字一改就得重畫圖、重推快取；
+2026-11-26 改成**不會變的賣點**：「適合初學乘法・全站注音・轉蛋貼紙小獎勵」。
+
+**換圖之後一定要把 `index.html` 裡 `og:image` 和 `twitter:image` 的 `?v=` 加一號。**
+LINE 和 Facebook 是**用網址當快取的鍵**，檔名沒變它們就繼續拿舊的那張。
+連結本身的標題和描述也一樣會被 LINE 快取住（改完當下分享還是看到舊的），
+想馬上看到新的，就分享一次帶問號的網址（例如 `?v=2`）強迫它重抓；
+Facebook 可以用 [Sharing Debugger](https://developers.facebook.com/tools/debug/) 按 Scrape Again。
+
+**這些只是讓 Google 讀得懂，不會自動帶來排名。** 實際要被搜到，還是得去
+[Google Search Console](https://search.google.com/search-console) 驗證網站並送出 sitemap，
+再從別的地方（Instagram、部落格、社團）連過來。
+
+## 更新的時候不要弄壞玩家的紀錄
+
+紀錄存在瀏覽器的 `localStorage`，**跟著網址的 origin 走**（`https://slowlywithlili.github.io`），
+跟檔案內容無關。所以改程式、改畫面、改圖、重新部署，**玩家的紀錄都不會動**。
+
+會弄丟紀錄的只有這幾件事，改之前要特別小心：
+
+| 動作 | 後果 |
+|---|---|
+| 改 `LS_KEY`（現在是 `mul99-adventure-v1`） | **所有人的紀錄立刻全部不見** |
+| 換成自己的網域 | origin 變了，**所有人的紀錄不見**（舊網址的資料還在，但新網址讀不到） |
+| 刪掉或改掉貼紙的 id，又沒在 `STICKER_OLD` 補對照 | 那幾張貼紙從收藏裡消失，收集數字會掉 |
+| 減少 `STAGES` 的關卡數 | 超出範圍的過關紀錄會被 `fixStages` 丟掉 |
+| 調低 `MAX_PLAYERS` | 超過的挑戰者會被 `migrate` 砍掉 |
+
+**加東西是安全的**：新貼紙接在 `STICKERS` 後面、新遊戲、新任務、改文案、改圖，
+都不會影響既有欄位。`fixPlayer`／`fixOwned`／`fixStages` 走的是白名單，
+不認得的欄位會被忽略，不會讓整份存檔壞掉。
+
+`localStorage` 是**整個 origin 共用**的，所以同一個 GitHub Pages 帳號下的其他專案
+會跟這個遊戲共用同一個儲存空間。各專案的 key 一定要帶自己的前綴（這裡是 `mul99-`），
+不然會互相覆蓋。
+
+## 進度儲存
+
+所有挑戰者的進度存在瀏覽器的 `localStorage`（key：`mul99-adventure-v1`），換瀏覽器或清除資料會重來。
+舊版（還沒有挑戰者功能）的存檔會自動變成第一位挑戰者「挑戰者 1」，進度不會不見。
+「台灣小旅行」縮成「台灣景點」三張時，留下來的三張**沿用原本的編號**（`t6`/`t8`/`t10`），
+搬家的兩張也有對照（曬柿餅 `t1`→`d4` 柿餅、鹿野高台熱氣球 `t9`→`v5` 渡輪）。
+舊版「奇幻宇宙」那一類貼紙改成「恐龍時代」時同樣是**沿用同一組編號**（`m1`~`m10` → `n1`~`n10`），
+所以已經收集到的張數不會歸零，陪玩中的夥伴也會跟著搬過去；
+萬一搬過去的貼紙落在還沒解鎖的分類，那一類會直接幫他打開，收到的東西不會看不見。
+
+程式內部還是有一個自動的備份槽（`localStorage` 的 `-bak` 鍵），
+主檔壞掉或讀成空的時候會自動改讀它，這是防呆，使用者看不到也不用管。
+判斷「主檔是好的」不只看 `players` 陣列不空，裡面至少要有一筆看得出是真人的紀錄
+（合法的 `id` 或有名字）；不然 `{"players":[{}]}` 這種壞掉但格式正確的主檔會被當成好的，
+開場的 `ensureDaily()` 一存檔就把好的備份也蓋掉了。
+
+**存不進去的時候會講。** `localStorage` 寫入失敗（空間滿了）以前是默默吞掉的，
+小孩會以為金幣有拿到。現在主檔寫失敗就不動備份檔（留住上一份好的），
+並且跳一次提示請大人清空間。
+
+**同一個瀏覽器開兩個分頁**時，舊的那個分頁手上是過期的 `state`，
+只要它存一次檔就會把另一個分頁的進度整個蓋回去（連切換分頁都會觸發，
+因為 `visibilitychange` 會呼叫 `save()`）。
+現在監聽 `storage` 事件：發現別的分頁存了更新的紀錄，就在回首頁或分頁重新切回來時自動接手，
+玩到一半則先記著不打斷。**注意：兩個分頁同時在玩**仍然是後存的覆蓋前存的，
+沒有做欄位級合併——實務上不會發生（一台裝置一個小孩），但要知道有這個邊界。
+
+說明視窗（`.modal`）用 `display:flex` + `.sheet{margin:auto}`，內容短就置中、
+內容長就從上面開始而且**整個視窗捲得動**。
+原本用 `display:grid; place-items:center`，說明一長就會上下都被切掉，
+最下面那顆「知道了」永遠按不到，整個畫面卡住——矮螢幕（橫放的手機）尤其明顯。
+
+讀取存檔時一律做白名單驗證（頭貼、貼紙 id、題目鍵、日期格式、關卡編號、數值上下限），
+不合法的欄位會被丟掉或換成預設值 —— 同一個網域底下的其他頁面也能寫 `localStorage`，
+所以存檔一律當成不可信的輸入處理。畫面上顯示的名字另外做 HTML 跳脫。
+在 claude.ai 的 Artifact 環境中，會另外同步到帳號；一般網頁環境會自動略過這部分。
+
+## 怎麼把更新送到小孩的裝置上
+
+iPhone 用 Safari「加入主畫面」之後，那一頁會被留在快取裡很久
+（GitHub Pages 送的是 `cache-control: max-age=600`，但 standalone 模式可以更久），
+所以**推上去的更新常常傳不過去**。原本他是在按左上角那顆氣球當「重新整理」，但那只是換頁。
+
+現在的作法（`updCheck()`）：跟伺服器要一次這一頁的 **`Last-Modified`**
+（`fetch(..., {method:'HEAD', cache:'no-store'})`，只拿表頭、不下載 400KB 的內容），
+比手上這一份（`document.lastModified`）新兩秒以上，就把標題列裡的橫幅打開：
+
+> 遊戲更新了！　[換成新的]
+
+- **不用自己維護版本號** —— 推上去 GitHub Pages 就會換 `Last-Modified`，自動被看到。
+- 什麼時候問：**開啟後三秒**（不跟第一次繪製搶）、**每次回到這個分頁**（`visibilitychange`）、
+  還有**按左上角那顆氣球的時候**（`data-act="logo"`，他本來就是把它當重新整理在按的）。
+  五分鐘內不重複問，`force` 的那幾次才跳過節流。
+- 橫幅掛在 `.topbar` **裡面**，不是浮在上面。標題列是 sticky，所以它會跟著黏住，
+  而且是正常的流排版，不會蓋到下面的內容。
+- 「換成新的」做的是 `location.replace(location.pathname+'?v='+Date.now())`
+  —— **一定要換網址**，`location.reload()` 在 Safari 還是會拿到快取裡的舊檔。
+- `file://` 下（測試矩陣就是）不會連網也不會開橫幅。`r8.html` 盯著這整套。
